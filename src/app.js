@@ -1,4 +1,5 @@
 import { login, logout, isLoggedIn, getSession, rest, rememberMe } from './api.js';
+import { CONFIG } from './config.js';
 import { renderDashboard } from './dashboard.js';
 import { renderFacilities, renderContracts, renderAssets, renderMaintenance, renderBilling } from './sections.js';
 import { renderAdmin } from './admin.js';
@@ -165,7 +166,7 @@ function renderLogin(error = '') {
 
       <footer class="border-t border-slate-200/70 bg-white/60">
         <div class="px-5 lg:px-10 py-3 flex items-center justify-between text-[11px] text-slate-500">
-          <span dir="ltr" class="font-mono text-slate-400">v0.1.0</span>
+          <span class="text-slate-400">الإصدار <span dir="ltr" class="font-mono">${CONFIG.VERSION}</span></span>
           <span>الهيئة العامة للرعاية الصحية — فرع السويس</span>
         </div>
       </footer>
@@ -250,6 +251,7 @@ function sidebar() {
         <button id="logout" class="w-full text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-xl py-2 flex items-center justify-center gap-2">
           <i data-lucide="log-out" class="w-4 h-4"></i> خروج
         </button>
+        <p class="mt-2.5 text-center text-[10px] text-slate-400">الإصدار <span dir="ltr" class="font-mono">${CONFIG.VERSION}</span></p>
       </div>
     </aside>`;
 }
@@ -364,3 +366,12 @@ window.addEventListener('hashchange', async () => {
   if (isLoggedIn()) { await bootstrap(); }
   await render();
 })();
+
+// الـ service worker بيتسجل برقم الإصدار، فكل نشر بيعمل كاش جديد
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`./sw.js?v=${encodeURIComponent(CONFIG.VERSION)}`)
+      .then(reg => reg.update().catch(() => {}))
+      .catch(() => {});
+  });
+}
