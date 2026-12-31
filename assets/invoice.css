@@ -4,9 +4,9 @@
    ومفيش نسخة تانية للبرنت. اللي على الشاشة هو اللي بيتطبع بالحرف.
    ================================================================ */
 
-.inv-scroll{overflow-x:hidden;overflow-y:visible;padding:16px 12px}
-/* الغلاف بيعمل تصغير نسبة فقط — الورقة جواه ثابتة 210mm بالحرف */
-.inv-fit{display:flex;justify-content:center;width:100%;transform-origin:top center}
+.inv-scroll{overflow-x:auto;overflow-y:visible;padding:16px 12px}
+/* الورقة ثابتة 210mm. الشباك الأضيق بيسكرول أفقي على الغلاف ده بس،
+   ومفيش أي تصغير ولا نسبة بتحسب من عرض المتصفح */
 .inv-sheet{
   width:210mm;min-height:297mm;box-sizing:border-box;
   margin:0 auto;padding:14mm 13mm;
@@ -94,6 +94,5 @@
   .no-print{display:none!important}
   .bg-surface-100,.min-h-screen,main,#app{background:#fff!important;padding:0!important;margin:0!important}
   .inv-scroll{overflow:visible!important;padding:0!important;margin:0!important}
-  .inv-fit{transform:none!important;height:auto!important;display:block!important}
   .inv-sheet{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
 }
