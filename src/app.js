@@ -47,92 +47,121 @@ function el(html) {
 function renderLogin(error = '') {
   root.innerHTML = '';
   const view = el(`
-    <div class="min-h-screen flex flex-col bg-[#f6f8fb]">
+    <div class="min-h-screen flex flex-col bg-gradient-to-b from-[#f7f9fc] via-[#f3f6fa] to-[#eaeff5]">
 
-      <div class="flex-1 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div class="flex-1 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)]">
 
         <!-- جانب الهوية -->
-        <aside class="relative overflow-hidden bg-gradient-to-br from-[#0f3b5c] via-[#12556f] to-[#1f8a8a] text-white
-                      px-6 py-6 lg:px-12 lg:py-14 flex lg:flex-col items-center lg:items-start justify-between gap-4 lg:gap-8">
-          <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/5"></div>
-          <div class="absolute bottom-0 right-0 w-64 h-64 rounded-full bg-white/5 translate-y-1/3"></div>
+        <aside class="relative overflow-hidden bg-gradient-to-br from-[#0d3454] via-[#11506b] to-[#1f8a8a] text-white
+                      px-6 py-7 lg:px-14 lg:py-12 flex flex-col items-center lg:items-start justify-center gap-6 lg:gap-9">
 
-          <div class="relative w-full lg:w-auto flex justify-center lg:justify-start">
-            <div class="bg-white rounded-2xl px-4 py-3 lg:px-7 lg:py-5 shadow-xl shadow-black/15">
-              <div class="lg:hidden text-center">
-                <img src="./assets/logo-lockup-mobile.png" alt="إسناد" class="h-16 w-auto mx-auto">
-                <p class="text-[11px] font-bold text-[#0f3b5c] mt-1">برنامج الشركات المتعاقدة</p>
-              </div>
-              <img src="./assets/logo-lockup.png" alt="إسناد — برنامج الشركات المتعاقدة" class="hidden lg:block lg:h-40 w-auto">
+          <!-- نقش هندسي خفيف -->
+          <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.10]" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <pattern id="esnGrid" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                <path d="M0 0H56M0 0V56" stroke="white" stroke-width="1" fill="none"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#esnGrid)"/>
+          </svg>
+          <svg class="pointer-events-none absolute -bottom-24 -left-24 w-[26rem] h-[26rem] opacity-[0.12]" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" fill="none" stroke="white" stroke-width="1.2"/>
+            <circle cx="100" cy="100" r="72" fill="none" stroke="white" stroke-width="1.2"/>
+            <circle cx="100" cy="100" r="48" fill="none" stroke="white" stroke-width="1.2"/>
+          </svg>
+          <div class="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-white/[0.06]"></div>
+
+          <div class="relative bg-white rounded-2xl px-5 py-4 lg:px-7 lg:py-5 shadow-2xl shadow-black/25">
+            <div class="lg:hidden text-center">
+              <img src="./assets/logo-lockup-mobile.png" alt="إسناد" class="h-16 w-auto mx-auto">
             </div>
+            <img src="./assets/logo-lockup.png" alt="إسناد — برنامج الشركات المتعاقدة" class="hidden lg:block lg:h-36 w-auto">
           </div>
 
-          <div class="hidden lg:block relative max-w-sm">
-            <div class="w-12 h-1 rounded-full bg-[#c9a227] mb-5"></div>
-            <p class="text-2xl font-black leading-relaxed">منظومة واحدة<br>لعقود الصيانة والمرور الدوري</p>
-            <p class="text-sm text-white/70 mt-4 leading-relaxed">
-              أوامر الشغل، الزيارات، المرور الشهري، والمستخلصات — في مكان واحد،
-              ولكل شركة بياناتها وحدها.
+          <div class="relative max-w-md text-center lg:text-right">
+            <div class="hidden lg:block w-16 h-[3px] rounded-full bg-[#c9a227] mb-5"></div>
+            <p class="text-xl lg:text-3xl font-black leading-snug">
+              منظومة واحدة<br class="hidden lg:block"> لعقود الصيانة والمرور الدوري
+            </p>
+            <p class="text-xs lg:text-sm text-white/70 mt-3 leading-relaxed">
+              أوامر الشغل، الزيارات، المرور الشهري، والمستخلصات في مكان واحد، ولكل شركة بياناتها وحدها.
             </p>
           </div>
 
-          <p class="hidden lg:block text-[11px] text-white/50 relative">فرع السويس</p>
+          <div class="relative hidden lg:grid grid-cols-3 gap-3 w-full max-w-md">
+            ${[
+              ['shield-check', 'عزل بيانات كل شركة'],
+              ['clipboard-check', 'متابعة الزيارات'],
+              ['receipt-text', 'مستخلصات شهرية'],
+            ].map(([ic, tx]) => `
+              <div class="flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/10 px-3 py-2.5">
+                <i data-lucide="${ic}" class="w-4 h-4 text-[#9fe3e3] shrink-0"></i>
+                <span class="text-[11px] font-bold text-white/85 leading-tight">${tx}</span>
+              </div>`).join('')}
+          </div>
+
+          <p class="relative hidden lg:block text-[11px] text-white/40">فرع السويس</p>
         </aside>
 
         <!-- جانب الفورم -->
-        <section class="flex items-center justify-center px-4 py-8 lg:px-10">
-          <div class="w-full max-w-sm">
-            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-[0_10px_30px_-18px_rgba(15,59,92,.35)] p-6 lg:p-7">
-              <h2 class="text-lg font-black text-slate-900">تسجيل الدخول</h2>
-              <p class="text-xs text-slate-500 mt-1 mb-5">ادخل ببيانات الحساب اللي اتعمل من إدارة إسناد.</p>
+        <section class="flex items-center justify-center px-4 py-8 lg:px-12">
+          <div class="w-full max-w-md">
+            <div class="bg-white rounded-3xl border border-slate-200/60 shadow-[0_24px_60px_-32px_rgba(13,52,84,.55)] p-6 lg:p-9">
+              <h2 class="text-xl lg:text-2xl font-black text-slate-900">تسجيل الدخول</h2>
+              <p class="text-xs lg:text-sm text-slate-500 mt-1.5 mb-7">ادخل ببيانات الحساب اللي اتعمل من إدارة إسناد.</p>
 
-              <form class="space-y-4">
+              <form class="space-y-5">
                 <div>
-                  <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم (البريد الإلكتروني)</label>
-                  <input id="email" name="email" type="email" required autocomplete="username" dir="ltr"
-                    placeholder="name@company.com"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800
-                           placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/30 focus:border-[#1f8a8a]">
+                  <label for="email" class="block text-xs font-bold text-slate-700 mb-2">اسم المستخدم (البريد الإلكتروني)</label>
+                  <div class="relative">
+                    <i data-lucide="mail" class="w-[18px] h-[18px] text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="email" name="email" type="email" required autocomplete="username" dir="ltr"
+                      placeholder="name@company.com"
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/70 ps-4 pe-11 py-3 text-sm text-slate-800 text-left
+                             placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/25 focus:border-[#1f8a8a] transition">
+                  </div>
                 </div>
                 <div>
-                  <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
-                  <input id="password" name="password" type="password" required autocomplete="current-password" dir="ltr"
-                    placeholder="••••••••"
-                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800
-                           placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/30 focus:border-[#1f8a8a]">
+                  <label for="password" class="block text-xs font-bold text-slate-700 mb-2">كلمة المرور</label>
+                  <div class="relative">
+                    <i data-lucide="lock" class="w-[18px] h-[18px] text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="password" name="password" type="password" required autocomplete="current-password" dir="ltr"
+                      placeholder="••••••••"
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/70 ps-4 pe-11 py-3 text-sm text-slate-800 text-left
+                             placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/25 focus:border-[#1f8a8a] transition">
+                  </div>
                 </div>
 
-                <label class="flex items-center gap-2 text-xs font-bold text-slate-600 select-none cursor-pointer">
-                  <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#1f8a8a] focus:ring-[#1f8a8a]/30" checked>
+                <label class="flex items-center gap-2.5 text-xs font-bold text-slate-600 select-none cursor-pointer">
+                  <input type="checkbox" name="remember" class="w-[18px] h-[18px] rounded-md border-slate-300 text-[#1f8a8a] focus:ring-[#1f8a8a]/30">
                   تذكرني على هذا الجهاز
                 </label>
 
                 <p class="text-xs font-bold text-rose-600 min-h-[1rem] leading-snug">${error}</p>
 
                 <button type="submit"
-                  class="w-full bg-gradient-to-l from-[#0f3b5c] to-[#1f8a8a] text-white font-bold rounded-xl py-2.5 text-sm
-                         shadow-md shadow-[#0f3b5c]/20 hover:brightness-110 transition">
+                  class="w-full bg-gradient-to-l from-[#0d3454] via-[#12556f] to-[#1f8a8a] text-white font-extrabold rounded-xl py-3.5 text-[15px]
+                         shadow-lg shadow-[#0d3454]/25 hover:brightness-110 active:scale-[.995] transition">
                   دخول
                 </button>
               </form>
-            </div>
 
-            <p class="text-center text-[11px] text-slate-500 mt-4 leading-relaxed">
-              الدعم الفني: مسؤول الشركة المتعاقدة.
-            </p>
+              <p class="text-center text-[11px] text-slate-400 mt-5">الدعم الفني: مسؤول الشركة المتعاقدة</p>
+            </div>
           </div>
         </section>
       </div>
 
-      <footer class="border-t border-slate-200/70 bg-white/70">
-        <div class="px-5 lg:px-10 py-3 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-slate-500">
-          <span>برنامج إسناد .. شريك نجاح في تحقيق أهداف الرعاية الصحية</span>
+      <footer class="border-t border-slate-200/70 bg-white/60">
+        <div class="px-5 lg:px-10 py-3 flex items-center justify-between text-[11px] text-slate-500">
           <span dir="ltr" class="font-mono text-slate-400">v0.1.0</span>
+          <span>الهيئة العامة للرعاية الصحية — فرع السويس</span>
         </div>
       </footer>
     </div>`);
 
-  view.querySelector('input[name="remember"]').checked = rememberMe() || !localStorage.getItem('esnad.remember');
+  const rememberBox = view.querySelector('input[name="remember"]');
+  rememberBox.checked = rememberMe() || !localStorage.getItem('esnad.remember');
   view.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = e.target.email.value.trim();
@@ -149,6 +178,7 @@ function renderLogin(error = '') {
     }
   });
   root.appendChild(view);
+  if (window.lucide) window.lucide.createIcons();
 }
 
 /* ------------------------------------------------------------------ */
