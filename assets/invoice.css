@@ -4,11 +4,9 @@
   border:1px solid #e2e8f0; border-radius:6px; color:#0f172a; display:flex; flex-direction:column;
 }
 .inv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:2px solid #123c5e}
-.inv-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.inv-brand{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
 .inv-logo{width:132px;height:auto;display:block}
-.inv-brand-name{font-size:13px;font-weight:800;color:#0d3454;margin:0}
-.inv-brand-sub{font-size:10px;color:#6b7a8c;margin:2px 0 0}
-.inv-brand-dept{font-size:10.5px;font-weight:800;color:#0d3454;margin:3px 0 0;line-height:1.35}
+.inv-brand-dept{font-size:11px;font-weight:800;color:#0d3454;margin:0;line-height:1.35}
 .inv-title{text-align:left;flex-shrink:0}
 .inv-title-in{display:flex;align-items:center;gap:10px;direction:ltr}
 .inv-title-txt{text-align:left;direction:rtl}
@@ -68,27 +66,25 @@
   .bg-surface-100,.min-h-screen,main,#app,.inv-scroll{background:#fff!important;padding:0!important;margin:0!important}
   .no-print{display:none!important}
 
-  @page{size:A4;margin:15mm}
+  @page{size:A4;margin:0}
 
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
   .inv-sheet{
     width:auto!important;min-height:0!important;height:auto!important;
-    padding:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    padding:14mm 13mm!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
     display:block!important;font-size:10.5pt;line-height:1.45;
   }
 
   /* الترويسة: جدول بعمودين ثابتين — مش flex */
   .inv-head{display:table!important;width:100%!important;table-layout:fixed;border-bottom:2px solid #123c5e;padding-bottom:6pt}
-  .inv-brand{display:table-cell!important;vertical-align:middle!important;width:62%!important}
-  .inv-brand-txt{display:block!important}
-  .inv-logo{width:38mm!important;height:auto!important}
+  .inv-brand{display:table-cell!important;vertical-align:middle!important;width:56%!important;text-align:center!important}
+  .inv-logo{width:40mm!important;height:auto!important;margin:0 auto!important}
   .inv-title{display:table-cell!important;vertical-align:middle!important;width:44%!important;text-align:left!important}
   .inv-brand{width:56%!important}
   .inv-title-in{display:flex!important;align-items:center!important;gap:4mm;direction:ltr;justify-content:flex-start}
   .inv-title-txt{text-align:left!important;direction:rtl}
-  .inv-brand-dept{font-size:9.5pt;font-weight:800;color:#0d3454}
-  .inv-brand-sub{font-size:8pt}
+  .inv-brand-dept{font-size:10pt;font-weight:800;color:#0d3454;margin-top:2.5pt!important;display:block}
   .inv-qr{margin:0!important;gap:1.5mm;display:flex!important;flex-direction:column!important;align-items:center!important;direction:ltr}
   .inv-qr>div,.inv-qr-svg{width:16mm;height:16mm}
   .inv-qr span{font-size:6.5pt;color:#475569;white-space:nowrap}
