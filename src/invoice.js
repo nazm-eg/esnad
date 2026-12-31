@@ -4,6 +4,7 @@ const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n || 0));
 const egp = p => `${fmt((p || 0) / 100)} ج.م`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const date = d => d ? new Date(d).toLocaleDateString('ar-EG', { day: '2-digit', month: 'long', year: 'numeric' }) : '—';
+const dateShort = d => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
 const KIND = { periodic_visit: 'مرور دوري', flat_monthly: 'ثابت شهري', extra_visit: 'زيارة زيادة', work_order: 'أمر شغل', adjustment: 'إشعار دائن' };
 
 export async function renderInvoice(main, state, { rest, toast }) {
@@ -53,8 +54,8 @@ export async function renderInvoice(main, state, { rest, toast }) {
     <div class="inv-meta">
       <div><span>الجهة</span><b>${esc(inv.company_name)}</b></div>
       <div><span>العقد</span><b>${esc(inv.contract_code || '—')} — ${esc(inv.contract_title || '')}</b></div>
-      <div><span>فترة الاستحقاق</span><b>${date(inv.period_from)} — ${date(inv.period_to)}</b></div>
-      <div><span>تاريخ الإصدار</span><b>${date(inv.issued_at)}</b></div>
+      <div><span>فترة الاستحقاق</span><b class="num">${dateShort(inv.period_from)} — ${dateShort(inv.period_to)}</b></div>
+      <div><span>تاريخ الإصدار</span><b class="num">${dateShort(inv.issued_at)}</b></div>
     </div>
 
     <table class="inv-table">
@@ -85,9 +86,9 @@ export async function renderInvoice(main, state, { rest, toast }) {
     </div>
 
     <div class="inv-sign">
-      <div><span>إعداد</span><i></i><b>إسناد</b></div>
-      <div><span>مراجعة</span><i></i><b>&nbsp;</b></div>
-      <div><span>اعتماد الجهة</span><i></i><b>&nbsp;</b></div>
+      <div><span>إعداد</span><b>إسناد</b><i></i></div>
+      <div><span>مراجعة</span><b class="dots">..................</b><i></i></div>
+      <div><span>اعتماد الجهة</span><b class="dots">..................</b><i></i></div>
     </div>
 
     <footer class="inv-foot">
