@@ -197,7 +197,7 @@ export async function renderDashboard(main, state, { rest }) {
               ${recent.length ? recent.map(w => {
                 const st = STATUS[w.status] || STATUS.new;
                 const dev = [w.device_type, w.device_model || w.machine_model_sent].filter(Boolean).join(' • ') || w.machine_serial_sent || '—';
-                const date = w.reported_at ? new Date(w.reported_at).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' }) : '—';
+                const date = w.reported_at ? new Date(w.reported_at).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' }) : '—';
                 return `<tr class="border-b border-slate-50 last:border-0">
                   <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${date}</td>
                   <td class="py-2.5 pe-2 font-bold text-slate-800">${esc(w.facility_name_sent || '—')}</td>
