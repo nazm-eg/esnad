@@ -42,13 +42,35 @@ const wrap = inner => `<div class="p-5 lg:p-8 space-y-4">${inner}</div>`;
 /* ------------------------------- المنشآت ------------------------------- */
 export async function renderFacilities(main, state, { rest }) {
   loading(main);
-  let facilities = [], assets = [];
+  let facilities = [], assets = [], sync = [];
   try {
-    [facilities, assets] = await Promise.all([
+    [facilities, assets, sync] = await Promise.all([
       rest('v_facilities?select=id,name,city,active&order=name'),
       rest('v_assets?select=id,facility_id,asset_type,status'),
+      rest('v_sync_status?select=source,ok,finished_at,facilities,assets,error,minutes_ago').catch(() => []),
     ]);
   } catch (e) { return errorBox(main, e.message); }
+
+  // سطر المزامنة: وقت آخر مزامنة ناجحة + تنبيه لو فشلت أو بايتة
+  const nazm = (sync || []).find(x => x.source === 'nazm');
+  let syncLine = '';
+  if (nazm) {
+    const mins = Math.round(Number(nazm.minutes_ago || 0));
+    const ago = mins < 60 ? `منذ ${fmt(mins)} دقيقة` : `منذ ${fmt(Math.round(mins / 60))} ساعة`;
+    const stale = !nazm.ok || mins > 120;
+    const tone = stale ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600';
+    const icon = stale ? 'alert-triangle' : 'refresh-cw';
+    const label = nazm.ok
+      ? `آخر مزامنة من نُظُم: ${date(nazm.finished_at)} — ${ago}`
+      : `آخر محاولة مزامنة من نُظُم فشلت (${esc(nazm.error || 'خطأ غير معروف')}) — ${date(nazm.finished_at)}`;
+    syncLine = `<div class="rounded-xl border ${tone} px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] font-bold">
+      <span class="flex items-center gap-2"><i data-lucide="${icon}" class="w-3.5 h-3.5"></i> ${label}</span>
+      ${nazm.ok ? `<span class="text-[10px] text-slate-400">${fmt(nazm.facilities)} منشأة • ${fmt(nazm.assets)} جهاز</span>` : ''}
+    </div>`;
+  } else {
+    syncLine = `<div class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] font-bold text-slate-500 flex items-center gap-2">
+      <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> المزامنة مع نُظُم لسه ما اشتغلتش</div>`;
+  }
 
   const byFac = {};
   for (const a of assets) {
