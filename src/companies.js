@@ -2,7 +2,10 @@
 
 const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n || 0));
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const date = d => d ? new Date(d).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+const p2 = n => String(n).padStart(2, '0');
+const dstr = x => `${p2(x.getDate())}/${p2(x.getMonth() + 1)}/${x.getFullYear()}`;
+const tstr = x => `${p2(x.getHours())}:${p2(x.getMinutes())}`;
+const date = d => d ? dstr(new Date(d)) : '—';
 const KIND = { printer_service: 'صيانة تصوير وطابعات', copier_rental: 'تأجير ماكينات تصوير', it_network: 'كمبيوتر وشبكات' };
 const PM = { per_visit: 'على كل مرور', flat_monthly: 'مبلغ ثابت شهري', included_then_extra: 'مشمول ثم زيادة' };
 
