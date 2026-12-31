@@ -324,8 +324,11 @@ export async function renderBilling(main, state, { rest, toast }) {
             <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${date(i.period_from)} ← ${date(i.period_to)}</td>
             <td class="py-2.5 pe-2 font-bold text-slate-800">${egp(i.total_piastres)}</td>
             <td class="py-2.5 pe-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
-            <td class="py-2.5"><a href="#/invoice/${i.id}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-primary-700 hover:bg-primary-800 rounded-lg px-3 py-1.5 shadow-sm whitespace-nowrap">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة</a></td>
+            <td class="py-2.5"><div class="flex items-center gap-1.5">
+              <a href="#/invoice/${i.id}" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg px-2.5 py-1.5 whitespace-nowrap">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> التفاصيل</a>
+              <a href="#/invoice/${i.id}/print" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-primary-700 hover:bg-primary-800 rounded-lg px-3 py-1.5 shadow-sm whitespace-nowrap">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة</a></div></td>
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش مستخلصات صادرة لسه</td></tr>'}
         </tbody></table></div>`)}
