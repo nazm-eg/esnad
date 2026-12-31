@@ -276,6 +276,11 @@ export async function renderBilling(main, state, { rest, toast }) {
     </div>
 
     ${card('المستخلصات والمطالبات', 'كل مستخلص ليه رقم وفترة وإجمالي، وبيتطبع على A4', `
+      ${invoices.length ? `<div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+        <p class="text-[11px] text-slate-500">اضغط «طباعة» في أي صف، أو اختار مستخلص من الزرار ده.</p>
+        <button id="print-pick" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-xl px-3.5 py-2 shadow-sm">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة مستخلص</button>
+      </div>` : ''}
       <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">رقم المستخلص</th>
@@ -296,8 +301,8 @@ export async function renderBilling(main, state, { rest, toast }) {
             <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${date(i.period_from)} ← ${date(i.period_to)}</td>
             <td class="py-2.5 pe-2 font-bold text-slate-800">${egp(i.total_piastres)}</td>
             <td class="py-2.5 pe-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
-            <td class="py-2.5"><a href="#/invoice/${i.id}" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg px-2.5 py-1">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> عرض وطباعة</a></td>
+            <td class="py-2.5"><a href="#/invoice/${i.id}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-white bg-primary-700 hover:bg-primary-800 rounded-lg px-3 py-1.5 shadow-sm whitespace-nowrap">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة</a></td>
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش مستخلصات صادرة لسه</td></tr>'}
         </tbody></table></div>`)}
@@ -339,6 +344,31 @@ export async function renderBilling(main, state, { rest, toast }) {
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش بنود فوترة</td></tr>'}
         </tbody></table></div>`)}`);
+
+  main.querySelector('#print-pick')?.addEventListener('click', () => {
+    const box = document.createElement('div');
+    box.className = 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-3 sm:p-6';
+    box.innerHTML = `<div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl my-6">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+        <h3 class="font-black text-slate-900 text-sm">اختار المستخلص اللي تطبعه</h3>
+        <button type="button" data-close class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-2">
+        ${invoices.map(i => `<a href="#/invoice/${i.id}" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 hover:bg-slate-50">
+          <span class="min-w-0"><span class="block text-[12px] font-bold text-slate-800 font-mono">${esc(i.number)}</span>
+            <span class="block text-[10.5px] text-slate-500 truncate">${esc(i.company_name || '')}</span></span>
+          <span class="flex items-center gap-2 shrink-0"><span class="text-[11px] font-bold text-slate-700">${egp(i.total_piastres)}</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-primary-700 rounded-lg px-2.5 py-1">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة</span></span>
+        </a>`).join('')}
+      </div>
+    </div>`;
+    document.body.appendChild(box);
+    box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+    box.addEventListener('click', (e) => { if (e.target === box) box.remove(); });
+    box.querySelectorAll('a').forEach(a => a.addEventListener('click', () => box.remove()));
+    if (window.lucide) window.lucide.createIcons();
+  });
 
   main.querySelectorAll('.issue-btn').forEach(btn => btn.addEventListener('click', async () => {
     btn.disabled = true;
