@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { renderDashboard } from './dashboard.js';
 import { renderFacilities, renderAssets, renderMaintenance, renderBilling } from './sections.js';
 import { renderAdmin } from './admin.js';
+import { renderUsers } from './users.js';
 import { renderInvoicePrint, renderInvoiceDetails } from './invoice.js';
 import { renderCompanies, renderCompany } from './companies.js';
 import { renderWorkOrder } from './workorder.js';
@@ -18,6 +19,8 @@ const state = {
   param: parseHash().param,
   sub: parseHash().sub,
   openWos: 0,
+  canManageUsers: false,
+  userScope: null,
 };
 
 function parseHash() {
@@ -38,6 +41,7 @@ const NAV = [
   { key: 'billing', label: 'الفوترة والمستخلصات', icon: 'receipt' },
   { key: 'backup', label: 'النسخ الاحتياطي', icon: 'database-backup', staffOnly: true },
   { group: 'الإدارة', staffOnly: true },
+  { key: 'users', label: 'المستخدمون', icon: 'users', usersOnly: true },
   { key: 'admin', label: 'الشركات والمستخدمون', icon: 'settings', staffOnly: true },
 ];
 
@@ -219,6 +223,11 @@ async function bootstrap() {
     else { state.companyName = 'إدارة إسناد'; state.isStaff = true; }
   } catch { state.companyName = state.email; }
   try {
+    const scope = await rest('rpc/esnad_user_admin_scope', { method: 'POST', body: {} });
+    state.userScope = scope || null;
+    state.canManageUsers = !!(scope && scope.allowed);
+  } catch { state.canManageUsers = false; }
+  try {
     const wos = await rest('v_work_orders?select=status');
     state.openWos = (wos || []).filter(w => w.status !== 'closed' && w.status !== 'cancelled').length;
   } catch { state.openWos = 0; }
@@ -230,6 +239,7 @@ function sidebar() {
       return `<div class="px-4 pt-4 pb-1.5 text-[10px] font-black text-slate-400 tracking-wider">${item.group}</div>`;
     }
     if (item.staffOnly && !state.isStaff) return '';
+    if (item.usersOnly && !state.canManageUsers) return '';
     const active = state.view === item.key || (item.key === 'companies' && state.view === 'company');
     const badge = item.notif
       ? `<span id="notif-badge" class="hidden ms-auto text-[10px] font-black px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'}"></span>`
@@ -304,6 +314,7 @@ async function render() {
     notifications: 'الإشعارات',
     billing: 'الفوترة والمستخلصات',
     backup: 'النسخ الاحتياطي',
+    users: 'المستخدمون',
     admin: 'الإدارة',
   };
   root.innerHTML = '';
@@ -354,6 +365,7 @@ async function render() {
     else if (state.view === 'wo') await renderWorkOrder(main, state, ctx);
     else if (state.view === 'notifications') await renderNotifications(main, state, ctx);
     else if (state.view === 'billing') await renderBilling(main, state, ctx);
+    else if (state.view === 'users') await renderUsers(main, state, ctx);
     else if (state.view === 'admin') await renderAdmin(main, state, ctx);
     else main.innerHTML = placeholder(titles[state.view] || 'قيد التنفيذ');
   } catch (e) {
