@@ -15,7 +15,9 @@ async function loadCompany() {
   if (!isLoggedIn()) return;
   try {
     const rows = await rest('v_companies?select=name,code');
-    companyName = rows?.[0] ? `${rows[0].name}` : '';
+    if (!rows || rows.length === 0) companyName = '';
+    else if (rows.length === 1) companyName = rows[0].name;
+    else companyName = 'إدارة إسناد';
   } catch { companyName = ''; }
 }
 
@@ -41,7 +43,10 @@ async function render() {
   }
   const s = getSession();
   if (!companyName) {
-    try { const rows = await rest('v_companies?select=name'); companyName = rows?.[0]?.name || s?.user?.email || ''; } catch {}
+    try {
+      const rows = await rest('v_companies?select=name');
+      companyName = rows?.length > 1 ? 'إدارة إسناد' : (rows?.[0]?.name || s?.user?.email || '');
+    } catch {}
   }
   const route = (location.hash || '#/workorders').replace(/^#\/?/, '');
   if (route.startsWith('wo/')) {
