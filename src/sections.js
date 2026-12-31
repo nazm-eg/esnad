@@ -374,7 +374,7 @@ export async function renderBilling(main, state, { rest, toast }) {
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش مستخلصات صادرة لسه</td></tr>'}
         </tbody></table></div>`)}
 
-    ${state.isStaff ? card('دورات جاهزة للإصدار', 'الدورات اللي فيها بنود مسودة ومستنية مستخلص', `
+    ${state.isStaffAdmin ? card('دورات جاهزة للإصدار', 'الدورات اللي فيها بنود مسودة ومستنية مستخلص', `
       <div class="space-y-2">
       ${ready.length ? ready.map(c => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5">
         <div class="min-w-0">
