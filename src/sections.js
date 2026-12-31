@@ -3,7 +3,10 @@
 const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n || 0));
 const egp = p => `${fmt((p || 0) / 100)} ج.م`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const date = d => d ? new Date(d).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+const p2 = n => String(n).padStart(2, '0');
+const dstr = x => `${p2(x.getDate())}/${p2(x.getMonth() + 1)}/${x.getFullYear()}`;
+const tstr = x => `${p2(x.getHours())}:${p2(x.getMinutes())}`;
+const date = d => d ? dstr(new Date(d)) : '—';
 
 const TYPE_AR = { copier: 'ماكينة تصوير', printer: 'طابعة', computer: 'كمبيوتر', server: 'سيرفر', network: 'شبكة', fingerprint: 'ماكينة بصمة', other: 'أخرى' };
 const STATUS_AR = { active: 'يعمل', written_off: 'مكهّن', transferred: 'منقول', unknown: 'غير معروف' };
@@ -198,7 +201,8 @@ export async function renderAssets(main, state, { rest }) {
           <td class="py-2.5 pe-2 text-slate-600">${esc(com[a.company_id] || '—')}</td>
           <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${a.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${STATUS_AR[a.status] || a.status}</span></td>
         </tr>`).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش أصول مسجلة</td></tr>'}
-        </tbody></table></div>`)}`);
+        </tbody></table></div>
+`)}`);
 }
 
 /* --------------------------- أوامر الشغل --------------------------- */
@@ -215,7 +219,7 @@ export async function renderMaintenance(main, state, { rest }) {
   const open = wos.filter(w => w.status !== 'closed' && w.status !== 'cancelled');
   main.innerHTML = wrap(`
     ${card('أوامر الشغل', `${fmt(open.length)} مفتوح من ${fmt(wos.length)}`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
+      <div class="hidden lg:block overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">رقم الأمر</th>
           <th class="text-right font-bold py-2 pe-2">التاريخ</th>
@@ -229,8 +233,8 @@ export async function renderMaintenance(main, state, { rest }) {
         ${wos.length ? wos.map(w => {
           const st = WO_AR[w.status] || WO_AR.new;
           const dev = [TYPE_AR[w.device_type] || w.device_type, w.device_model || w.machine_model_sent].filter(Boolean).join(' • ') || w.machine_serial_sent || '—';
-          return `<tr class="border-b border-slate-50 last:border-0">
-            <td class="py-2.5 pe-2 font-mono text-[11px] text-slate-700">${esc(w.wo_number)}</td>
+          return `<tr data-href="#/wo/${encodeURIComponent(w.wo_number)}" class="border-b border-slate-50 last:border-0 cursor-pointer hover:bg-slate-50/80">
+            <td class="py-2.5 pe-2 font-mono text-[11px] text-primary-700 font-bold">${esc(w.wo_number)}</td>
             <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${date(w.reported_at)}</td>
             <td class="py-2.5 pe-2 font-bold text-slate-800">${esc(w.facility_name_sent || '—')}</td>
             <td class="py-2.5 pe-2 text-slate-600">${esc(dev)}</td>
@@ -239,10 +243,28 @@ export async function renderMaintenance(main, state, { rest }) {
             <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش أوامر شغل</td></tr>'}
-        </tbody></table></div>`, 'mb-4')}
+        </tbody></table></div>
+      <div class="lg:hidden space-y-2">
+        ${wos.length ? wos.map(w => {
+          const st = WO_AR[w.status] || WO_AR.new;
+          const dev = [TYPE_AR[w.device_type] || w.device_type, w.device_model || w.machine_model_sent].filter(Boolean).join(' ') || w.machine_serial_sent || 'بدون جهاز';
+          return `<a href="#/wo/${encodeURIComponent(w.wo_number)}" class="block rounded-xl border border-slate-200/80 p-3 active:bg-slate-50">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold text-primary-700">${esc(w.wo_number)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span>
+            </div>
+            <div class="mt-1.5 text-[13px] font-extrabold text-slate-800 leading-snug">${esc(w.facility_name_sent || '—')}</div>
+            <div class="mt-0.5 text-[11px] text-slate-500 leading-snug">${esc(dev)}</div>
+            <div class="mt-2 flex items-center justify-between text-[10.5px] text-slate-500">
+              <span>${date(w.reported_at)}</span>
+              <span>${esc(w.technician_name || 'بدون فني')}</span>
+            </div>
+          </a>`;
+        }).join('') : '<div class="text-center text-slate-400 text-[12px] py-6">مفيش أوامر شغل</div>'}
+      </div>`, 'mb-4')}
 
     ${card('المرور الدوري الشهري', `${fmt(board.length)} صف`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
+      <div class="hidden lg:block overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">الجهاز</th>
           <th class="text-right font-bold py-2 pe-2">الفترة</th>
@@ -258,7 +280,26 @@ export async function renderMaintenance(main, state, { rest }) {
           <td class="py-2.5 pe-2 text-slate-600">${p.asset_condition === 'working' ? 'يعمل' : p.asset_condition === 'down' ? 'معطل' : '—'}</td>
           <td class="py-2.5">${p.billable ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">نعم</span>' : '<span class="text-[10px] text-slate-400">لا</span>'}</td>
         </tr>`).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">مفيش مرورات</td></tr>'}
-        </tbody></table></div>`)}`);
+        </tbody></table></div>
+      <div class="lg:hidden space-y-2">
+        ${board.length ? board.map(p => {
+          const dev = [TYPE_AR[p.device_type] || p.device_type, p.device_model].filter(Boolean).join(' ') || p.device_serial || 'بدون جهاز';
+          return `<div class="rounded-xl border border-slate-200/80 p-3">
+            <div class="text-[13px] font-extrabold text-slate-800 leading-snug">${esc(dev)}</div>
+            <div class="mt-1 text-[11px] text-slate-500">${date(p.window_from)} ← ${date(p.window_to)}</div>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${PV_TONE[p.status] || 'bg-slate-100'}">${PV_AR[p.status] || p.status}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">الأصل: ${p.asset_condition === 'working' ? 'يعمل' : p.asset_condition === 'down' ? 'معطل' : '—'}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${p.billable ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400'}">${p.billable ? 'قابل للفوترة' : 'غير قابل للفوترة'}</span>
+            </div>
+          </div>`;
+        }).join('') : '<div class="text-center text-slate-400 text-[12px] py-6">مفيش مرورات</div>'}
+      </div>`)}`);
+
+  // الضغط على صف أمر شغل يفتح شاشة الأمر
+  main.querySelectorAll('tr[data-href]').forEach(tr => {
+    tr.addEventListener('click', () => { location.hash = tr.dataset.href; });
+  });
 }
 
 /* --------------------------- الفوترة والمستخلصات --------------------------- */
