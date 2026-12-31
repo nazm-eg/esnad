@@ -5,6 +5,8 @@ import { renderFacilities, renderAssets, renderMaintenance, renderBilling } from
 import { renderAdmin } from './admin.js';
 import { renderInvoicePrint, renderInvoiceDetails } from './invoice.js';
 import { renderCompanies, renderCompany } from './companies.js';
+import { renderWorkOrder } from './workorder.js';
+import { renderNotifications, startNotifier, stopNotifier } from './notifications.js';
 
 const root = document.getElementById('app');
 
@@ -31,6 +33,7 @@ const NAV = [
   { key: 'companies', label: 'الشركات', icon: 'building-2' },
   { key: 'assets', label: 'سجل الأصول والأجهزة', icon: 'printer' },
   { group: 'العمليات والمالية' },
+  { key: 'notifications', label: 'الإشعارات', icon: 'bell', notif: true },
   { key: 'maintenance', label: 'أوامر الشغل', icon: 'wrench', badge: true },
   { key: 'billing', label: 'الفوترة والمستخلصات', icon: 'receipt' },
   { key: 'backup', label: 'النسخ الاحتياطي', icon: 'database-backup', staffOnly: true },
@@ -228,7 +231,9 @@ function sidebar() {
     }
     if (item.staffOnly && !state.isStaff) return '';
     const active = state.view === item.key || (item.key === 'companies' && state.view === 'company');
-    const badge = item.badge && state.openWos ? `<span class="ms-auto text-[10px] font-black px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-50 text-rose-600'}">${state.openWos}</span>` : '';
+    const badge = item.notif
+      ? `<span id="notif-badge" class="hidden ms-auto text-[10px] font-black px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'}"></span>`
+      : (item.badge && state.openWos ? `<span class="ms-auto text-[10px] font-black px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-50 text-rose-600'}">${state.openWos}</span>` : '');
     return `<a href="#/${item.key}" data-nav="${item.key}"
       class="nav-pill ${active ? 'active' : 'text-slate-600 hover:bg-slate-100'} mx-3 my-0.5 px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-bold">
       <i data-lucide="${item.icon}" class="w-[18px] h-[18px]"></i>
@@ -295,6 +300,8 @@ async function render() {
     company: 'ملف الشركة',
     assets: 'سجل الأصول والأجهزة',
     maintenance: 'أوامر الشغل',
+    wo: 'أمر شغل',
+    notifications: 'الإشعارات',
     billing: 'الفوترة والمستخلصات',
     backup: 'النسخ الاحتياطي',
     admin: 'الإدارة',
@@ -320,7 +327,7 @@ async function render() {
     </div>`);
   root.appendChild(shell);
 
-  shell.querySelector('#logout').addEventListener('click', () => { logout(); state.view = 'dashboard'; renderLogin(); });
+  shell.querySelector('#logout').addEventListener('click', () => { stopNotifier(); logout(); state.view = 'dashboard'; renderLogin(); });
 
   // قائمة الموبايل: درج بينفتح ويقفل (كانت بتغطي الشاشة على الموبايل)
   const aside = shell.querySelector('#sidebar');
@@ -336,6 +343,7 @@ async function render() {
 
   const main = shell.querySelector('#view');
   const ctx = { rest, toast };
+  startNotifier(rest);
   try {
     if (state.view === 'dashboard') await renderDashboard(main, state, ctx);
     else if (state.view === 'facilities') await renderFacilities(main, state, ctx);
@@ -343,6 +351,8 @@ async function render() {
     else if (state.view === 'company') await renderCompany(main, state, ctx);
     else if (state.view === 'assets') await renderAssets(main, state, ctx);
     else if (state.view === 'maintenance') await renderMaintenance(main, state, ctx);
+    else if (state.view === 'wo') await renderWorkOrder(main, state, ctx);
+    else if (state.view === 'notifications') await renderNotifications(main, state, ctx);
     else if (state.view === 'billing') await renderBilling(main, state, ctx);
     else if (state.view === 'admin') await renderAdmin(main, state, ctx);
     else main.innerHTML = placeholder(titles[state.view] || 'قيد التنفيذ');
