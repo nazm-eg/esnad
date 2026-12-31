@@ -5,9 +5,10 @@ const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const SHELL = `esnad-shell-${VERSION}`;
 const FILES = ['./', './index.html', './src/app.js', './src/api.js', './src/config.js', './src/dashboard.js',
   './src/sections.js', './src/admin.js', './src/invoice.js', './src/companies.js',
-  './src/workorder.js', './src/notifications.js', './assets/invoice.css',
+  './src/workorder.js', './src/notifications.js', './src/visit-report.js',
+  './nz-print-kit.js', './nz-print-font.js', './assets/invoice.css',
   './assets/icon-192.png', './assets/logo-mark.png', './assets/logo-lockup.png', './assets/logo-lockup-mobile.png',
-  './assets/logo-invoice.png'];
+  './assets/logo-invoice.png', './assets/logo-eha.png'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
