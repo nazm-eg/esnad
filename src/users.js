@@ -16,6 +16,7 @@ const ROLE_AR = {
   viewer: 'مشاهدة فقط',
   admin: 'مدير نظام',
   support: 'دعم',
+  work_orders_officer: 'مسؤول أوامر الشغل',
 };
 const ROLE_TONE = {
   company_admin: 'bg-[#e9eef6] text-[#0d3454]',
@@ -24,12 +25,14 @@ const ROLE_TONE = {
   viewer: 'bg-slate-100 text-slate-600',
   admin: 'bg-[#e9eef6] text-[#0d3454]',
   support: 'bg-slate-100 text-slate-600',
+  work_orders_officer: 'bg-sky-50 text-sky-700',
 };
 const ERR_AR = {
   staff_only: 'العملية دي للإدارة بس',
   other_company: 'مش مسموح لك تدير مستخدمين شركة تانية',
   forbidden: 'مش مسموح لك بالعملية دي',
   last_company_admin: 'ماينفعش تشيل آخر مدير شركة نشط',
+  last_staff_admin: 'ماينفعش تشيل آخر مدير نظام نشط',
   cannot_disable_self: 'ماينفعش تعطّل حسابك انت',
   invalid_role: 'الدور مش من الأدوار المتاحة',
   company_required: 'اختار الشركة',
@@ -115,6 +118,7 @@ export async function renderUsers(main, state, { rest, toast }) {
   const scope = data.scope || {};
   const isStaff = scope.scope === 'staff';
   const companyRoles = (data.roles && data.roles.company) || ['company_admin', 'technician', 'accountant', 'viewer'];
+  const staffRoles = (data.roles && data.roles.staff) || ['admin', 'support', 'work_orders_officer'];
   const activeCount = users.filter(u => u.active).length;
   const myCompany = state.companyName || '';
 
@@ -149,13 +153,20 @@ export async function renderUsers(main, state, { rest, toast }) {
             <span class="text-[11px] font-bold text-slate-600">الإيميل</span>
             <input name="email" type="email" required dir="ltr" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder="name@company.com" />
           </label>
+          ${isStaff ? `<label class="block">
+            <span class="text-[11px] font-bold text-slate-600">نوع المستخدم</span>
+            <select name="kind" id="kind-select" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
+              <option value="company">شركة متعاقدة</option>
+              <option value="staff">هيئة (إدارة إسناد)</option>
+            </select>
+          </label>` : `<input type="hidden" name="kind" value="company" />`}
           <label class="block">
             <span class="text-[11px] font-bold text-slate-600">الدور</span>
-            <select name="role" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
+            <select name="role" id="role-select" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
               ${companyRoles.map(r => `<option value="${r}">${ROLE_AR[r] || r}</option>`).join('')}
             </select>
           </label>
-          ${isStaff ? `<label class="block">
+          ${isStaff ? `<label class="block" id="company-wrap">
             <span class="text-[11px] font-bold text-slate-600">الشركة</span>
             <select name="company_id" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm">
               ${companies.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
@@ -192,11 +203,9 @@ export async function renderUsers(main, state, { rest, toast }) {
                 </td>
                 ${isStaff ? `<td class="px-4 py-3 text-slate-600">${u.kind === 'staff' ? chip('إدارة إسناد', 'bg-[#e9eef6] text-[#0d3454]') : esc(u.company_name || '—')}</td>` : ''}
                 <td class="px-4 py-3">
-                  ${u.kind === 'staff'
-                    ? chip(ROLE_AR[u.role] || u.role, ROLE_TONE[u.role] || 'bg-slate-100 text-slate-600')
-                    : `<select data-role="${u.user_id}" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700">
-                         ${companyRoles.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_AR[r] || r}</option>`).join('')}
-                       </select>`}
+                  <select data-role="${u.user_id}" data-kind="${u.kind}" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700">
+                    ${(u.kind === 'staff' ? staffRoles : companyRoles).map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_AR[r] || r}</option>`).join('')}
+                  </select>
                 </td>
                 <td class="px-4 py-3">${u.active ? chip('نشط', 'bg-emerald-50 text-emerald-700') : chip('معطّل', 'bg-rose-50 text-rose-600')}</td>
                 <td class="px-4 py-3 text-[11px] text-slate-500">${date(u.last_sign_in)}</td>
@@ -225,8 +234,10 @@ export async function renderUsers(main, state, { rest, toast }) {
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${isStaff ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 max-w-[150px] truncate">${esc(u.kind === 'staff' ? 'إدارة إسناد' : (u.company_name || '—'))}</span>` : ''}
                 ${u.kind === 'staff'
-                  ? chip(ROLE_AR[u.role] || u.role, ROLE_TONE[u.role] || 'bg-slate-100 text-slate-600')
-                  : `<select data-role="${u.user_id}" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700">
+                  ? `<select data-role="${u.user_id}" data-kind="staff" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700">
+                       ${staffRoles.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_AR[r] || r}</option>`).join('')}
+                     </select>`
+                  : `<select data-role="${u.user_id}" data-kind="company" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-bold text-slate-700">
                        ${companyRoles.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_AR[r] || r}</option>`).join('')}
                      </select>`}
               </div>
@@ -249,6 +260,19 @@ export async function renderUsers(main, state, { rest, toast }) {
   });
   main.querySelector('#cancel-add').addEventListener('click', () => form.classList.add('hidden'));
 
+  // نوع المستخدم (شركة/هيئة) بيغيّر قايمة الأدوار ويخفي حقل الشركة
+  const kindSel = form.querySelector('#kind-select');
+  const roleSel = form.querySelector('#role-select');
+  const companyWrap = form.querySelector('#company-wrap');
+  if (kindSel && roleSel) {
+    const fill = list => { roleSel.innerHTML = list.map(r => `<option value="${r}">${ROLE_AR[r] || r}</option>`).join(''); };
+    kindSel.addEventListener('change', () => {
+      const staff = kindSel.value === 'staff';
+      if (companyWrap) companyWrap.classList.toggle('hidden', staff);
+      fill(staff ? staffRoles : companyRoles);
+    });
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(form);
@@ -260,7 +284,7 @@ export async function renderUsers(main, state, { rest, toast }) {
         email: fd.get('email'),
         full_name: fd.get('full_name'),
         role: fd.get('role'),
-        kind: 'company',
+        kind: fd.get('kind') === 'staff' ? 'staff' : 'company',
         company_id: fd.get('company_id'),
       });
       showPassword({ password: res.password, email: res.email, title: 'اتضاف المستخدم' });
@@ -274,7 +298,7 @@ export async function renderUsers(main, state, { rest, toast }) {
 
   main.querySelectorAll('[data-role]').forEach(sel => sel.addEventListener('change', async () => {
     try {
-      await adminCall({ action: 'update_role', user_id: sel.dataset.role, role: sel.value });
+      await adminCall({ action: 'update_role', user_id: sel.dataset.role, role: sel.value, kind: sel.dataset.kind || 'company' });
       toast('اتغيّر الدور', 'ok');
     } catch (err) {
       toast(err.message, 'err');
