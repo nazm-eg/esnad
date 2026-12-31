@@ -8,7 +8,7 @@ const date = d => d ? new Date(d).toLocaleDateString('ar-EG', { day: '2-digit', 
 const TYPE_AR = { copier: 'ماكينة تصوير', printer: 'طابعة', computer: 'كمبيوتر', server: 'سيرفر', network: 'شبكة', fingerprint: 'ماكينة بصمة', other: 'أخرى' };
 const STATUS_AR = { active: 'يعمل', written_off: 'مكهّن', transferred: 'منقول', unknown: 'غير معروف' };
 const WO_AR = {
-  new: ['جديد', 'bg-slate-100 text-slate-600'], assigned: ['تم التعيين', 'bg-blue-50 text-blue-700'],
+  new: ['جديد', 'bg-slate-100 text-slate-600'], assigned: ['تم التعيين', 'bg-teal-50 text-teal-700'],
   in_progress: ['جاري التنفيذ', 'bg-amber-50 text-amber-700'], completed: ['منجز', 'bg-emerald-50 text-emerald-700'],
   closed: ['مقفول', 'bg-slate-100 text-slate-500'], cancelled: ['ملغي', 'bg-rose-50 text-rose-600'],
 };
