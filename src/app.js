@@ -59,7 +59,10 @@ function renderLogin(error = '') {
 
           <div class="relative w-full lg:w-auto flex justify-center lg:justify-start">
             <div class="bg-white rounded-2xl px-4 py-3 lg:px-7 lg:py-5 shadow-xl shadow-black/15">
-              <img src="./assets/logo-lockup-mobile.png" alt="إسناد — برنامج الشركات المتعاقدة" class="h-16 lg:hidden w-auto">
+              <div class="lg:hidden text-center">
+                <img src="./assets/logo-lockup-mobile.png" alt="إسناد" class="h-16 w-auto mx-auto">
+                <p class="text-[11px] font-bold text-[#0f3b5c] mt-1">برنامج الشركات المتعاقدة</p>
+              </div>
               <img src="./assets/logo-lockup.png" alt="إسناد — برنامج الشركات المتعاقدة" class="hidden lg:block lg:h-40 w-auto">
             </div>
           </div>
