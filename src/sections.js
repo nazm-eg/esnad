@@ -81,6 +81,7 @@ export async function renderFacilities(main, state, { rest }) {
   }
 
   main.innerHTML = wrap(`
+    ${syncLine}
     ${card('المنشآت الصحية المتعاقدة', `${fmt(facilities.length)} منشأة مسجلة`, `
       <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
