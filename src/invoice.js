@@ -77,7 +77,7 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
       <tbody>
       ${lines.length ? lines.map((l, i) => `<tr>
         <td class="c-idx num">${i + 1}</td>
-        <td>${esc(l.description)}${l.reverses_line_id ? ' <span class="inv-tag">إشعار دائن</span>' : ''}</td>
+        <td class="c-desc">${(() => { const d = String(l.description || ''); const m = d.match(/^(.*?)\s*\(([^()]+)\)\s*$/); return m ? `<span class="d-main">${esc(m[1])}</span><span class="d-sub num">${esc(m[2])}</span>` : `<span class="d-main">${esc(d)}</span>`; })()}${l.reverses_line_id ? ' <span class="inv-tag">إشعار دائن</span>' : ''}</td>
         <td class="c-fac">${l.facility_name ? esc(l.facility_name) : '<span class="inv-na">غير محددة</span>'}</td>
         <td class="c-kind">${KIND[l.kind] || esc(l.kind)}</td>
         <td class="c-num num">${l.qty ?? '—'}</td>
