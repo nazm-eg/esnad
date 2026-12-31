@@ -1,6 +1,7 @@
 import { login, logout, isLoggedIn, getSession, rest, rememberMe } from './api.js';
 import { renderDashboard } from './dashboard.js';
 import { renderFacilities, renderContracts, renderAssets, renderMaintenance, renderBilling } from './sections.js';
+import { renderAdmin } from './admin.js';
 
 const root = document.getElementById('app');
 
@@ -22,6 +23,8 @@ const NAV = [
   { key: 'maintenance', label: 'الصيانة والبلاغات', icon: 'wrench', badge: true },
   { key: 'billing', label: 'الفوترة والمستخلصات', icon: 'receipt' },
   { key: 'backup', label: 'النسخ الاحتياطي', icon: 'database-backup', staffOnly: true },
+  { group: 'الإدارة', staffOnly: true },
+  { key: 'admin', label: 'الشركات والمستخدمون', icon: 'settings', staffOnly: true },
 ];
 
 export function toast(msg, tone = 'info') {
@@ -266,6 +269,7 @@ async function render() {
     maintenance: 'الصيانة والبلاغات',
     billing: 'الفوترة والمستخلصات',
     backup: 'النسخ الاحتياطي',
+    admin: 'الإدارة',
   };
   root.innerHTML = '';
   const shell = el(`
@@ -305,6 +309,7 @@ async function render() {
     else if (state.view === 'assets') await renderAssets(main, state, ctx);
     else if (state.view === 'maintenance') await renderMaintenance(main, state, ctx);
     else if (state.view === 'billing') await renderBilling(main, state, ctx);
+    else if (state.view === 'admin') await renderAdmin(main, state, ctx);
     else main.innerHTML = placeholder(titles[state.view] || 'قيد التنفيذ');
   } catch (e) {
     main.innerHTML = `<div class="p-8"><div class="bg-white rounded-2xl border border-rose-200 p-6 text-center">
