@@ -42,6 +42,7 @@ export async function renderInvoice(main, state, { rest, toast }) {
         <div class="inv-brand-txt">
           <p class="inv-brand-name">إسناد لإدارة وتشغيل العقود</p>
           <p class="inv-brand-sub">منظومة العقود الذكية — تصوير مستندات وتقنية معلومات</p>
+          <p class="inv-brand-dept">إدارة نظم المعلومات والتحول الرقمي — فرع السويس</p>
         </div>
       </div>
       <div class="inv-title">
@@ -93,7 +94,7 @@ export async function renderInvoice(main, state, { rest, toast }) {
 
     <footer class="inv-foot">
       <span>${esc(inv.number)} • صادرة في ${date(inv.issued_at)}</span>
-      <span>منظومة إسناد — نسخة إلكترونية معتمدة</span>
+      <span>منظومة إسناد — إدارة نظم المعلومات والتحول الرقمي، فرع السويس</span>
     </footer>
   </article>
   </div>`;
