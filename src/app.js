@@ -1,5 +1,6 @@
-import { login, logout, isLoggedIn, getSession, rest } from './api.js';
+import { login, logout, isLoggedIn, getSession, rest, rememberMe } from './api.js';
 import { renderDashboard } from './dashboard.js';
+import { renderFacilities, renderContracts, renderAssets, renderMaintenance, renderBilling } from './sections.js';
 
 const root = document.getElementById('app');
 
@@ -46,41 +47,101 @@ function el(html) {
 function renderLogin(error = '') {
   root.innerHTML = '';
   const view = el(`
-    <div class="min-h-screen flex items-center justify-center px-4 bg-[#f4f7fb]">
-      <div class="w-full max-w-sm">
-        <div class="flex flex-col items-center text-center mb-5">
-          <img src="./assets/logo-mark.png" alt="إسناد" class="w-28 h-28 rounded-2xl shadow-sm">
-          <h1 class="mt-3 text-lg font-extrabold text-slate-900">برنامج الشركات المتعاقدة</h1>
-          <p class="text-xs text-slate-500 mt-0.5">الهيئة العامة للرعاية الصحية — فرع السويس</p>
-        </div>
-        <form class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label>
-            <input name="email" type="email" required autocomplete="username" dir="ltr"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500">
+    <div class="min-h-screen flex flex-col bg-[#f6f8fb]">
+
+      <div class="flex-1 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+
+        <!-- جانب الهوية -->
+        <aside class="relative overflow-hidden bg-gradient-to-br from-[#0f3b5c] via-[#12556f] to-[#1f8a8a] text-white
+                      px-6 py-6 lg:px-12 lg:py-14 flex lg:flex-col items-center lg:items-start justify-between gap-4 lg:gap-8">
+          <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/5"></div>
+          <div class="absolute bottom-0 right-0 w-64 h-64 rounded-full bg-white/5 translate-y-1/3"></div>
+
+          <div class="flex items-center gap-3 lg:gap-4 relative">
+            <div class="bg-white rounded-2xl p-2 lg:p-3 shadow-lg shadow-black/10">
+              <img src="./assets/logo-mark.png" alt="إسناد" class="w-11 h-11 lg:w-16 lg:h-16 rounded-xl">
+            </div>
+            <div>
+              <p class="text-[10px] lg:text-[11px] font-bold text-white/70">الهيئة العامة للرعاية الصحية</p>
+              <h1 class="text-base lg:text-2xl font-black leading-tight">برنامج الشركات المتعاقدة</h1>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
-            <input name="password" type="password" required autocomplete="current-password" dir="ltr"
-              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500">
+
+          <div class="hidden lg:block relative max-w-sm">
+            <div class="w-12 h-1 rounded-full bg-[#c9a227] mb-5"></div>
+            <p class="text-2xl font-black leading-relaxed">منظومة واحدة<br>لعقود الصيانة والمرور الدوري</p>
+            <p class="text-sm text-white/70 mt-4 leading-relaxed">
+              أوامر الشغل، الزيارات، المرور الشهري، والمستخلصات — في مكان واحد،
+              ولكل شركة بياناتها وحدها.
+            </p>
           </div>
-          <p class="text-xs font-bold text-rose-600 min-h-[1rem]">${error}</p>
-          <button type="submit"
-            class="w-full bg-gradient-to-l from-primary-700 to-primary-600 text-white font-bold rounded-xl py-2.5 text-sm shadow-lg shadow-primary-600/20">
-            دخول
-          </button>
-        </form>
-        <p class="text-center text-[11px] text-slate-500 mt-4 leading-relaxed">
-          الحساب بيتعمل من إدارة إسناد. لو مش عندك حساب، كلّم مسؤول الشركة.
-        </p>
+
+          <p class="hidden lg:block text-[11px] text-white/50 relative">فرع السويس</p>
+        </aside>
+
+        <!-- جانب الفورم -->
+        <section class="flex items-center justify-center px-4 py-8 lg:px-10">
+          <div class="w-full max-w-sm">
+            <div class="bg-white rounded-2xl border border-slate-200/70 shadow-[0_10px_30px_-18px_rgba(15,59,92,.35)] p-6 lg:p-7">
+              <h2 class="text-lg font-black text-slate-900">تسجيل الدخول</h2>
+              <p class="text-xs text-slate-500 mt-1 mb-5">ادخل ببيانات الحساب اللي اتعمل من إدارة إسناد.</p>
+
+              <form class="space-y-4">
+                <div>
+                  <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">اسم المستخدم (البريد الإلكتروني)</label>
+                  <input id="email" name="email" type="email" required autocomplete="username" dir="ltr"
+                    placeholder="name@company.com"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800
+                           placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/30 focus:border-[#1f8a8a]">
+                </div>
+                <div>
+                  <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+                  <input id="password" name="password" type="password" required autocomplete="current-password" dir="ltr"
+                    placeholder="••••••••"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-800
+                           placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/30 focus:border-[#1f8a8a]">
+                </div>
+
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-600 select-none cursor-pointer">
+                  <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-[#1f8a8a] focus:ring-[#1f8a8a]/30" checked>
+                  تذكرني على هذا الجهاز
+                </label>
+
+                <p class="text-xs font-bold text-rose-600 min-h-[1rem] leading-snug">${error}</p>
+
+                <button type="submit"
+                  class="w-full bg-gradient-to-l from-[#0f3b5c] to-[#1f8a8a] text-white font-bold rounded-xl py-2.5 text-sm
+                         shadow-md shadow-[#0f3b5c]/20 hover:brightness-110 transition">
+                  دخول
+                </button>
+              </form>
+            </div>
+
+            <p class="text-center text-[11px] text-slate-500 mt-4 leading-relaxed">
+              الدعم الفني: مسؤول الشركة المتعاقدة.
+            </p>
+          </div>
+        </section>
       </div>
+
+      <footer class="border-t border-slate-200/70 bg-white/70">
+        <div class="px-5 lg:px-10 py-3 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-slate-500">
+          <span>برنامج إسناد .. شريك نجاح في تحقيق أهداف الرعاية الصحية</span>
+          <span class="font-mono">الإصدار v0.1.0</span>
+        </div>
+      </footer>
     </div>`);
+
+  view.querySelector('input[name="remember"]').checked = rememberMe() || !localStorage.getItem('esnad.remember');
   view.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = e.target.email.value.trim();
     const password = e.target.password.value;
+    const remember = e.target.remember.checked;
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = 'جاري الدخول…';
     try {
-      await login(email, password);
+      await login(email, password, { remember });
       await bootstrap();
       render();
     } catch (err) {
@@ -210,10 +271,19 @@ async function render() {
   shell.querySelectorAll('[data-action="soon"]').forEach(b => b.addEventListener('click', () => toast('الشاشة دي لسه قيد التنفيذ')));
 
   const main = shell.querySelector('#view');
-  if (state.view === 'dashboard') {
-    await renderDashboard(main, state, { rest, toast });
-  } else {
-    main.innerHTML = placeholder(titles[state.view] || 'قيد التنفيذ');
+  const ctx = { rest, toast };
+  try {
+    if (state.view === 'dashboard') await renderDashboard(main, state, ctx);
+    else if (state.view === 'facilities') await renderFacilities(main, state, ctx);
+    else if (state.view === 'contracts') await renderContracts(main, state, ctx);
+    else if (state.view === 'assets') await renderAssets(main, state, ctx);
+    else if (state.view === 'maintenance') await renderMaintenance(main, state, ctx);
+    else if (state.view === 'billing') await renderBilling(main, state, ctx);
+    else main.innerHTML = placeholder(titles[state.view] || 'قيد التنفيذ');
+  } catch (e) {
+    main.innerHTML = `<div class="p-8"><div class="bg-white rounded-2xl border border-rose-200 p-6 text-center">
+      <p class="font-bold text-rose-600">تعذر تحميل الشاشة</p>
+      <p class="text-sm text-slate-500 mt-1">${String(e.message || e)}</p></div></div>`;
   }
   if (window.lucide) window.lucide.createIcons();
 }
