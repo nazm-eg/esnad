@@ -127,7 +127,7 @@ function renderLogin(error = '') {
       <footer class="border-t border-slate-200/70 bg-white/70">
         <div class="px-5 lg:px-10 py-3 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-[11px] text-slate-500">
           <span>برنامج إسناد .. شريك نجاح في تحقيق أهداف الرعاية الصحية</span>
-          <span class="font-mono">الإصدار v0.1.0</span>
+          <span dir="ltr" class="font-mono text-slate-400">v0.1.0</span>
         </div>
       </footer>
     </div>`);
