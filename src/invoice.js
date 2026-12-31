@@ -53,9 +53,10 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
         <p class="inv-doc">مطالبة مالية / مستخلص</p>
         <p class="inv-num num">${esc(inv.number)}</p>
         <p class="inv-state ${inv.status === 'void' ? 'is-void' : ''}">${inv.status === 'issued' ? 'صادرة' : inv.status === 'void' ? 'ملغاة' : 'مسودة'}</p>
-        <div class="inv-qr"><div id="inv-qr"></div><span>امسح للوصول للمطالبة</span></div>
       </div>
     </header>
+
+    <div class="inv-qr"><div id="inv-qr"></div><span>امسح للوصول للمطالبة</span></div>
 
     <div class="inv-meta">
       <div><span>الجهة</span><b>${esc(inv.company_name)}</b></div>
