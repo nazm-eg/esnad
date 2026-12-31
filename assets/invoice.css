@@ -3,21 +3,21 @@
   width:210mm; min-height:297mm; padding:14mm 13mm; box-shadow:0 10px 40px -12px rgba(15,23,42,.18);
   border:1px solid #e2e8f0; border-radius:6px; color:#0f172a; display:flex; flex-direction:column;
 }
-.inv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:2px solid #1d4ed8}
+.inv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:2px solid #123c5e}
 .inv-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .inv-logo{width:132px;height:auto;display:block}
-.inv-brand-name{font-size:13px;font-weight:800;color:#0f3b5c;margin:0}
+.inv-brand-name{font-size:13px;font-weight:800;color:#0d3454;margin:0}
 .inv-brand-sub{font-size:10px;color:#6b7a8c;margin:2px 0 0}
 .inv-title{text-align:left;flex-shrink:0}
-.inv-doc{font-size:12px;font-weight:800;color:#1d4ed8;margin:0}
+.inv-doc{font-size:12px;font-weight:800;color:#17807f;margin:0}
 .inv-num{font-size:15px;font-weight:800;margin:2px 0 0;color:#0f172a}
-.inv-state{display:inline-block;margin:4px 0 0;font-size:9px;font-weight:800;padding:1px 8px;border-radius:99px;background:#ecfdf5;color:#047857}
+.inv-state{display:inline-block;margin:4px 0 0;font-size:9px;font-weight:800;padding:1px 8px;border-radius:99px;background:#eaf5f5;color:#136a69}
 .inv-state.is-void{background:#f1f5f9;color:#64748b}
 .inv-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:12px 0 14px;font-size:10.5px}
 .inv-meta span{display:block;color:#6b7a8c;font-size:9px;font-weight:700}
 .inv-meta b{font-weight:700;color:#12202e}
 .inv-table{width:100%;border-collapse:collapse;font-size:10.5px}
-.inv-table th{background:#f1f5f9;color:#475569;font-size:9.5px;font-weight:800;text-align:right;padding:6px 7px;border-bottom:1px solid #e2e8f0}
+.inv-table th{background:#eef3f7;color:#475569;font-size:9.5px;font-weight:800;text-align:right;padding:6px 7px;border-bottom:1px solid #e2e8f0}
 .inv-table td{padding:6px 7px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 .inv-table tbody tr:nth-child(even){background:#fafbfd}
 .inv-table .c-idx{width:24px;color:#94a3b8;text-align:center}
@@ -28,8 +28,8 @@
 .inv-empty{text-align:center;color:#94a3b8;padding:16px 0}
 .inv-table tfoot td{padding-top:9px;border:0}
 .inv-foot-note{color:#6b7a8c;font-size:9.5px}
-.inv-total-lbl{font-weight:800;color:#0f3b5c;font-size:10.5px}
-.inv-total{font-weight:900;font-size:14px;color:#0f3b5c;border-top:2px solid #1d4ed8;padding-top:6px}
+.inv-total-lbl{font-weight:800;color:#0d3454;font-size:10.5px}
+.inv-total{font-weight:900;font-size:14px;color:#0f3b5c;border-top:2px solid #123c5e;padding-top:6px}
 .inv-tag{font-size:8.5px;font-weight:800;background:#fef2f2;color:#b42318;border-radius:4px;padding:1px 5px}
 .inv-notes{margin-top:12px;font-size:9.5px;color:#475569;background:#f8fafc;border:1px solid #eef2f7;border-radius:8px;padding:8px 10px}
 .inv-sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:auto;padding-top:22px}
@@ -49,9 +49,10 @@
   .inv-logo{width:126px}
 }
 @media print{
-  body{background:#fff!important}
+  html,body{background:#fff!important}
+  .bg-surface-100,.min-h-screen,main,#app{background:#fff!important}
   .no-print{display:none!important}
   .inv-scroll{padding:0!important}
-  .inv-sheet{width:auto;min-height:0;border:0;border-radius:0;box-shadow:none;padding:10mm}
+  .inv-sheet{width:auto;min-height:264mm;border:0;border-radius:0;box-shadow:none;padding:8mm}
   @page{size:A4;margin:8mm}
 }
