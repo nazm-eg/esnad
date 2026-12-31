@@ -38,7 +38,6 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
   </div>
 
   <div class="inv-scroll pb-10">
-  <div class="inv-fit" id="inv-fit">
   <article id="inv-sheet" class="inv-sheet bg-white">
 
     <header class="inv-head">
@@ -109,7 +108,6 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
       <span>منظومة إسناد — إدارة نظم المعلومات والتحول الرقمي، فرع السويس</span>
     </footer>
   </article>
-  </div>
   </div>`;
 
   // QR من رابط المطالبة نفسه (deep link) — بيتولد من id، مش صورة
@@ -126,25 +124,7 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
     } catch (e) { qrHost.textContent = ''; }
   }
 
-  // fit-to-width: الورقة ثابتة 210mm، وبنصغّرها نسبةً على الشاشات الأضيق فقط
-  const fitEl = main.querySelector('#inv-fit');
-  const sheetEl = main.querySelector('#inv-sheet');
-  const applyFit = () => {
-    if (!fitEl || !sheetEl) return;
-    fitEl.style.transform = 'none';
-    fitEl.style.height = 'auto';
-    const avail = fitEl.parentElement ? fitEl.parentElement.clientWidth : window.innerWidth;
-    const w = sheetEl.offsetWidth;
-    const k = w > 0 ? Math.min(1, (avail - 8) / w) : 1;
-    if (k < 0.999) {
-      fitEl.style.transform = `scale(${k})`;
-      fitEl.style.transformOrigin = 'top center';
-      fitEl.style.height = `${Math.ceil(sheetEl.offsetHeight * k)}px`;
-    }
-  };
-  applyFit();
-  window.addEventListener('resize', applyFit);
-  setTimeout(applyFit, 120);
+  // الورقة ثابتة 210mm — مفيش أي تصغير ولا حساب على عرض المتصفح
 
   main.querySelector('#inv-print')?.addEventListener('click', () => {
     try { window.print(); } catch { toast('المتصفح منع الطباعة', 'err'); }
