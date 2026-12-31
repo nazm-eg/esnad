@@ -31,7 +31,7 @@ const NAV = [
   { key: 'companies', label: 'الشركات', icon: 'building-2' },
   { key: 'assets', label: 'سجل الأصول والأجهزة', icon: 'printer' },
   { group: 'العمليات والمالية' },
-  { key: 'maintenance', label: 'الصيانة والبلاغات', icon: 'wrench', badge: true },
+  { key: 'maintenance', label: 'أوامر الشغل', icon: 'wrench', badge: true },
   { key: 'billing', label: 'الفوترة والمستخلصات', icon: 'receipt' },
   { key: 'backup', label: 'النسخ الاحتياطي', icon: 'database-backup', staffOnly: true },
   { group: 'الإدارة', staffOnly: true },
@@ -53,60 +53,6 @@ function el(html) {
   const t = document.createElement('template');
   t.innerHTML = html.trim();
   return t.content.firstElementChild;
-}
-
-/* بلاغ عطل: الشركة بتوصف العطل، والبلاغ بيروح للإدارة (مش أمر شغل — أمر الشغل أصله في نُظُم) */
-async function openIssueForm() {
-  let assets = [];
-  try { assets = await rest('v_assets?select=id,asset_type,serial,facility_id,nazm_asset_code&order=facility_id&limit=300'); } catch { assets = []; }
-  const box = document.createElement('div');
-  box.className = 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-3 sm:p-6';
-  box.innerHTML = `<div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl my-6">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-      <h3 class="font-black text-slate-900 text-sm">بلاغ عطل</h3>
-      <button type="button" data-close class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">✕</button>
-    </div>
-    <form id="issue-form" class="p-4 space-y-3">
-      <label class="block"><span class="block text-[11px] font-bold text-slate-600 mb-1">الجهاز (اختياري)</span>
-        <select name="asset_id" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
-          <option value="">— بدون تحديد جهاز —</option>
-          ${assets.map(a => `<option value="${a.id}">${a.asset_type || ''} ${a.serial || a.nazm_asset_code || ''} — ${a.facility_id || ''}</option>`).join('')}
-        </select></label>
-      <label class="block"><span class="block text-[11px] font-bold text-slate-600 mb-1">وصف العطل <span class="text-rose-500">*</span></span>
-        <textarea name="description" rows="4" required minlength="5" placeholder="اكتب المشكلة بالتفصيل…"
-          class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-600/25"></textarea></label>
-      <label class="block"><span class="block text-[11px] font-bold text-slate-600 mb-1">الأهمية</span>
-        <select name="severity" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
-          <option value="normal">عادي</option><option value="high">عالي</option>
-          <option value="critical">حرج — الجهاز واقف</option><option value="low">منخفض</option>
-        </select></label>
-      <p class="text-[10.5px] text-slate-400">البلاغ بيروح لفريق إسناد، وأمر الشغل الرسمي بيتعمل في نُظُم.</p>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" data-close2 class="text-xs font-bold text-slate-500 px-3 py-2">إلغاء</button>
-        <button type="submit" class="text-xs font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-xl px-4 py-2.5">إرسال البلاغ</button>
-      </div>
-    </form>
-  </div>`;
-  document.body.appendChild(box);
-  const close = () => box.remove();
-  box.querySelector('[data-close]').addEventListener('click', close);
-  box.querySelector('[data-close2]').addEventListener('click', close);
-  box.addEventListener('click', (e) => { if (e.target === box) close(); });
-  const form = box.querySelector('#issue-form');
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true; btn.textContent = 'جاري الإرسال…';
-    try {
-      await rest('rpc/esnad_report_issue', { method: 'POST', body: {
-        p_description: form.elements.description.value.trim(),
-        p_asset_id: form.elements.asset_id.value || null,
-        p_severity: form.elements.severity.value,
-      } });
-      close(); toast('البلاغ وصل لفريق إسناد', 'ok');
-    } catch (err) { btn.disabled = false; btn.textContent = 'إرسال البلاغ'; toast(err.message, 'err'); }
-  });
-  if (window.lucide) window.lucide.createIcons();
 }
 
 /* ------------------------------------------------------------------ */
@@ -348,7 +294,7 @@ async function render() {
     companies: 'الشركات المتعاقدة',
     company: 'ملف الشركة',
     assets: 'سجل الأصول والأجهزة',
-    maintenance: 'الصيانة والبلاغات',
+    maintenance: 'أوامر الشغل',
     billing: 'الفوترة والمستخلصات',
     backup: 'النسخ الاحتياطي',
     admin: 'الإدارة',
@@ -366,12 +312,6 @@ async function render() {
             <div class="min-w-0 flex-1">
               <h2 class="text-lg lg:text-xl font-black text-slate-900 leading-tight">${titles[state.view] || 'لوحة القيادة'}</h2>
               <p class="text-[11px] lg:text-xs text-slate-500 mt-0.5">الهيئة العامة للرعاية الصحية • نظام إدارة العقود الموحد</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="report-issue" class="flex items-center gap-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:bg-slate-50">
-                <i data-lucide="bell" class="w-4 h-4"></i> بلاغ عطل
-              </button>
-
             </div>
           </div>
         </header>
@@ -393,7 +333,6 @@ async function render() {
   backdrop?.addEventListener('click', () => setNav(false));
   aside.querySelectorAll('a[data-nav]').forEach(a => a.addEventListener('click', () => setNav(false)));
   shell.querySelectorAll('[data-action="soon"]').forEach(b => b.addEventListener('click', () => toast('الشاشة دي لسه قيد التنفيذ')));
-  shell.querySelector('#report-issue')?.addEventListener('click', () => openIssueForm());
 
   const main = shell.querySelector('#view');
   const ctx = { rest, toast };
