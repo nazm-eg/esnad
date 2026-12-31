@@ -37,8 +37,9 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
     </div>
   </div>
 
-  <div class="inv-scroll px-3 lg:px-8 pb-10">
-  <article id="inv-sheet" class="inv-sheet mx-auto bg-white">
+  <div class="inv-scroll pb-10">
+  <div class="inv-fit" id="inv-fit">
+  <article id="inv-sheet" class="inv-sheet bg-white">
 
     <header class="inv-head">
       <div class="inv-brand">
@@ -62,12 +63,12 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
     </header>
 
     <div class="inv-meta">
-      <div><span>الجهة</span><b>${esc(inv.company_name)}</b></div>
-      <div><span>العقد</span><b>${esc(inv.contract_code || '—')} — ${esc(inv.contract_title || '')}</b></div>
-      <div><span>فترة الاستحقاق</span><b class="num">${dateShort(inv.period_from)} — ${dateShort(inv.period_to)}</b></div>
-      <div><span>تاريخ الإصدار</span><b class="num">${dateShort(inv.issued_at)}</b></div>
+      <div class="m-r"><span>الجهة</span><b>${esc(inv.company_name)}</b></div>
+      <div class="m-l"><span>العقد</span><b>${esc(inv.contract_code || '—')} — ${esc(inv.contract_title || '')}</b></div>
+      <div class="m-r"><span>فترة الاستحقاق</span><b class="num">${dateShort(inv.period_from)} — ${dateShort(inv.period_to)}</b></div>
+      <div class="m-l"><span>تاريخ الإصدار</span><b class="num">${dateShort(inv.issued_at)}</b></div>
+      <div class="m-full"><span>المنشأة</span><b>${singleFacility ? esc(singleFacility) : '<span class="inv-na">غير محددة</span>'}</b></div>
     </div>
-    ${singleFacility ? `<div class="inv-facline">المنشأة: <b>${esc(singleFacility)}</b></div>` : ''}
 
     <table class="inv-table">
       <thead><tr>
@@ -108,6 +109,7 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
       <span>منظومة إسناد — إدارة نظم المعلومات والتحول الرقمي، فرع السويس</span>
     </footer>
   </article>
+  </div>
   </div>`;
 
   // QR من رابط المطالبة نفسه (deep link) — بيتولد من id، مش صورة
@@ -123,6 +125,26 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
       if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('class', 'inv-qr-svg'); }
     } catch (e) { qrHost.textContent = ''; }
   }
+
+  // fit-to-width: الورقة ثابتة 210mm، وبنصغّرها نسبةً على الشاشات الأضيق فقط
+  const fitEl = main.querySelector('#inv-fit');
+  const sheetEl = main.querySelector('#inv-sheet');
+  const applyFit = () => {
+    if (!fitEl || !sheetEl) return;
+    fitEl.style.transform = 'none';
+    fitEl.style.height = 'auto';
+    const avail = fitEl.parentElement ? fitEl.parentElement.clientWidth : window.innerWidth;
+    const w = sheetEl.offsetWidth;
+    const k = w > 0 ? Math.min(1, (avail - 8) / w) : 1;
+    if (k < 0.999) {
+      fitEl.style.transform = `scale(${k})`;
+      fitEl.style.transformOrigin = 'top center';
+      fitEl.style.height = `${Math.ceil(sheetEl.offsetHeight * k)}px`;
+    }
+  };
+  applyFit();
+  window.addEventListener('resize', applyFit);
+  setTimeout(applyFit, 120);
 
   main.querySelector('#inv-print')?.addEventListener('click', () => {
     try { window.print(); } catch { toast('المتصفح منع الطباعة', 'err'); }
