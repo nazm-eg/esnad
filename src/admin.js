@@ -127,7 +127,7 @@ export async function renderAdmin(main, state, { rest, toast }) {
         <button type="submit" class="rounded-lg bg-slate-900 text-white text-xs font-bold px-4 py-2.5">حفظ</button>
       </form>
 
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-400 border-b border-slate-100">
           <th class="text-right font-bold py-2.5 pe-3">الشركة</th>
           <th class="text-right font-bold py-2.5 pe-3">الكود</th>
@@ -181,7 +181,7 @@ export async function renderAdmin(main, state, { rest, toast }) {
         <button type="submit" class="rounded-lg bg-slate-900 text-white text-xs font-bold px-4 py-2.5">إنشاء</button>
       </form>
 
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-400 border-b border-slate-100">
           <th class="text-right font-bold py-2.5 pe-3">المستخدم</th>
           <th class="text-right font-bold py-2.5 pe-3">النوع</th>
@@ -212,7 +212,7 @@ export async function renderAdmin(main, state, { rest, toast }) {
     </div>
 
     <!-- آخر العمليات + شريط التنبيه -->
-    <div class="grid lg:grid-cols-3 gap-4">
+    <div class="grid lg:grid-cols-3 gap-4 min-w-0">
       <div class="lg:col-span-2 rounded-2xl bg-white/90 border border-slate-200/50 shadow-[0_10px_30px_-24px_rgba(13,52,84,.5)] p-5">
         ${cardHead('history', 'bg-[#f0f2f7] text-slate-600', 'آخر العمليات', `${fmt(audit.length)} عملية`)}
         <div class="space-y-1">
