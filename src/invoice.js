@@ -43,11 +43,7 @@ export async function renderInvoicePrint(main, state, { rest, toast }) {
     <header class="inv-head">
       <div class="inv-brand">
         <img src="./assets/logo-lockup.png" alt="إسناد" class="inv-logo">
-        <div class="inv-brand-txt">
-          <p class="inv-brand-name">إسناد لإدارة وتشغيل العقود</p>
-          <p class="inv-brand-sub">منظومة العقود الذكية — تصوير مستندات وتقنية معلومات</p>
-          <p class="inv-brand-dept">إدارة نظم المعلومات والتحول الرقمي — فرع السويس</p>
-        </div>
+        <p class="inv-brand-dept">إدارة نظم المعلومات والتحول الرقمي — فرع السويس</p>
       </div>
       <div class="inv-title">
         <div class="inv-title-in">
