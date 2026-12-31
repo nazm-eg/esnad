@@ -30,3 +30,32 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
   }
 });
+
+/* ------------------------- إشعارات البوش ------------------------- */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch { data = { title: 'إسناد', body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'إسناد';
+  const options = {
+    body: data.body || '',
+    icon: './assets/icon-192.png',
+    badge: './assets/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    data: { link: data.link || './' },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = (event.notification.data && event.notification.data.link) || './';
+  event.waitUntil((async () => {
+    const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if ('focus' in c) { await c.focus(); if (c.navigate) { try { await c.navigate(link); } catch {} } return; }
+    }
+    if (clients.openWindow) await clients.openWindow(link);
+  })());
+});
