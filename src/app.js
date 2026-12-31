@@ -2,6 +2,7 @@ import { login, logout, isLoggedIn, getSession, rest, rememberMe } from './api.j
 import { renderDashboard } from './dashboard.js';
 import { renderFacilities, renderContracts, renderAssets, renderMaintenance, renderBilling } from './sections.js';
 import { renderAdmin } from './admin.js';
+import { renderInvoice } from './invoice.js';
 
 const root = document.getElementById('app');
 
@@ -9,9 +10,16 @@ const state = {
   companyName: '',
   isStaff: false,
   email: '',
-  view: (location.hash || '#/dashboard').replace(/^#\/?/, '') || 'dashboard',
+  view: parseHash().view,
+  param: parseHash().param,
   openWos: 0,
 };
+
+function parseHash() {
+  const raw = (location.hash || '#/dashboard').replace(/^#\/?/, '') || 'dashboard';
+  const [view, param] = raw.split('/');
+  return { view, param };
+}
 
 const NAV = [
   { group: 'القائمة الرئيسية' },
@@ -217,7 +225,7 @@ function sidebar() {
     </a>`;
   }).join('');
   return `
-    <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-white border-l border-slate-200/80 flex flex-col">
+    <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-white border-l border-slate-200/80 flex flex-col translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-center">
         <img src="./assets/logo-lockup.png" alt="إسناد" class="h-12 w-auto">
       </div>
@@ -261,6 +269,7 @@ function placeholder(title) {
 
 async function render() {
   if (!isLoggedIn()) { renderLogin(); return; }
+  if (state.view === 'invoice') { await renderInvoicePage(); return; }
   const titles = {
     dashboard: 'لوحة القيادة والإحصائيات',
     facilities: 'المنشآت الصحية',
@@ -275,10 +284,13 @@ async function render() {
   const shell = el(`
     <div class="min-h-screen flex">
       ${sidebar()}
-      <div class="flex-1 lg:mr-72 min-w-0">
+      <div id="nav-backdrop" class="fixed inset-0 bg-slate-900/30 z-30 hidden lg:hidden"></div>
+      <div class="flex-1 lg:mr-72 min-w-0 overflow-x-hidden">
         <header class="glass-header sticky top-0 z-30 border-b border-slate-200/70">
-          <div class="px-5 lg:px-8 py-4 flex items-center justify-between gap-4">
-            <div class="min-w-0">
+          <div class="px-5 lg:px-8 py-4 flex items-center justify-between gap-3">
+            <button id="nav-toggle" class="lg:hidden shrink-0 w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600">
+              <i data-lucide="menu" class="w-4 h-4"></i></button>
+            <div class="min-w-0 flex-1">
               <h2 class="text-lg lg:text-xl font-black text-slate-900 leading-tight">${titles[state.view] || 'لوحة القيادة'}</h2>
               <p class="text-[11px] lg:text-xs text-slate-500 mt-0.5">الهيئة العامة للرعاية الصحية • نظام إدارة العقود الموحد</p>
             </div>
@@ -292,12 +304,23 @@ async function render() {
             </div>
           </div>
         </header>
-        <main id="view"></main>
+        <main id="view" class="min-w-0 max-w-full"></main>
       </div>
     </div>`);
   root.appendChild(shell);
 
   shell.querySelector('#logout').addEventListener('click', () => { logout(); state.view = 'dashboard'; renderLogin(); });
+
+  // قائمة الموبايل: درج بينفتح ويقفل (كانت بتغطي الشاشة على الموبايل)
+  const aside = shell.querySelector('#sidebar');
+  const backdrop = shell.querySelector('#nav-backdrop');
+  const setNav = (open) => {
+    aside.classList.toggle('translate-x-full', !open);
+    backdrop.classList.toggle('hidden', !open);
+  };
+  shell.querySelector('#nav-toggle')?.addEventListener('click', () => setNav(aside.classList.contains('translate-x-full')));
+  backdrop?.addEventListener('click', () => setNav(false));
+  aside.querySelectorAll('a[data-nav]').forEach(a => a.addEventListener('click', () => setNav(false)));
   shell.querySelectorAll('[data-action="soon"]').forEach(b => b.addEventListener('click', () => toast('الشاشة دي لسه قيد التنفيذ')));
 
   const main = shell.querySelector('#view');
@@ -319,8 +342,21 @@ async function render() {
   if (window.lucide) window.lucide.createIcons();
 }
 
+async function renderInvoicePage() {
+  root.innerHTML = '';
+  const shell = el(`
+    <div class="min-h-screen bg-surface-100">
+      <main id="view" class="min-w-0 max-w-full"></main>
+    </div>`);
+  root.appendChild(shell);
+  const main = shell.querySelector('#view');
+  try { await renderInvoice(main, state, { rest, toast }); }
+  catch (e) { main.innerHTML = `<div class="p-8 text-center text-rose-600 font-bold">${String(e.message || e)}</div>`; }
+}
+
 window.addEventListener('hashchange', async () => {
-  state.view = (location.hash || '#/dashboard').replace(/^#\/?/, '') || 'dashboard';
+  const h = parseHash();
+  state.view = h.view; state.param = h.param;
   if (isLoggedIn()) await render();
 });
 
