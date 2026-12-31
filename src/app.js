@@ -14,6 +14,8 @@ const root = document.getElementById('app');
 const state = {
   companyName: '',
   isStaff: false,
+  staffRole: null,
+  isStaffAdmin: false,
   email: '',
   view: parseHash().view,
   param: parseHash().param,
@@ -49,11 +51,20 @@ const NAV = [
   { key: 'notifications', label: 'الإشعارات', icon: 'bell', notif: true },
   { key: 'maintenance', label: 'أوامر الشغل', icon: 'wrench', badge: true },
   { key: 'billing', label: 'الفوترة والمستخلصات', icon: 'receipt' },
-  { key: 'backup', label: 'النسخ الاحتياطي', icon: 'database-backup', staffOnly: true },
-  { group: 'الإدارة', staffOnly: true },
+  { key: 'backup', label: 'النسخ الاحتياطي', icon: 'database-backup', staffAdminOnly: true },
+  { group: 'الإدارة' },
   { key: 'users', label: 'المستخدمون', icon: 'users', usersOnly: true },
-  { key: 'admin', label: 'الشركات والمستخدمون', icon: 'settings', staffOnly: true },
+  { key: 'admin', label: 'الشركات والمستخدمون', icon: 'settings', staffAdminOnly: true },
 ];
+
+// عنصر القايمة بيظهر لمين؟
+// staffAdminOnly: مدير نظام/دعم بس. usersOnly: اللي يقدر يدير مستخدمين.
+function navVisible(item) {
+  if (item.staffAdminOnly && !state.isStaffAdmin) return false;
+  if (item.staffOnly && !state.isStaff) return false;
+  if (item.usersOnly && !state.canManageUsers) return false;
+  return true;
+}
 
 export function toast(msg, tone = 'info') {
   const box = document.getElementById('toast-container');
@@ -233,6 +244,11 @@ async function bootstrap() {
     else { state.companyName = 'إدارة إسناد'; state.isStaff = true; }
   } catch { state.companyName = state.email; }
   try {
+    const role = await rest('rpc/esnad_my_staff_role', { method: 'POST', body: {} });
+    state.staffRole = (typeof role === 'string' && role) ? role : null;
+  } catch { state.staffRole = null; }
+  state.isStaffAdmin = state.staffRole === 'admin' || state.staffRole === 'support';
+  try {
     const scope = await rest('rpc/esnad_user_admin_scope', { method: 'POST', body: {} });
     state.userScope = scope || null;
     state.canManageUsers = !!(scope && scope.allowed);
@@ -244,12 +260,18 @@ async function bootstrap() {
 }
 
 function sidebar() {
-  const items = NAV.map(item => {
-    if (item.staffOnly && !state.isStaff) return '';
-    if (item.usersOnly && !state.canManageUsers) return '';
+  const items = NAV.map((item, i) => {
     if (item.group) {
-      return `<div class="px-4 pt-4 pb-1.5 text-[10px] font-black text-slate-400 tracking-wider">${item.group}</div>`;
+      // عنوان المجموعة بيظهر بس لو تحته عنصر ظاهر على الأقل
+      let any = false;
+      for (let j = i + 1; j < NAV.length && !NAV[j].group; j++) {
+        if (navVisible(NAV[j])) { any = true; break; }
+      }
+      return any
+        ? `<div class="px-4 pt-4 pb-1.5 text-[10px] font-black text-slate-400 tracking-wider">${item.group}</div>`
+        : '';
     }
+    if (!navVisible(item)) return '';
     const active = state.view === item.key || (item.key === 'companies' && state.view === 'company');
     const badge = item.notif
       ? `<span id="notif-badge" class="hidden ms-auto text-[10px] font-black px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'}"></span>`
