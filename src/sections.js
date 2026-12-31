@@ -201,7 +201,7 @@ export async function renderAssets(main, state, { rest }) {
         </tbody></table></div>`)}`);
 }
 
-/* --------------------------- الصيانة والبلاغات --------------------------- */
+/* --------------------------- أوامر الشغل --------------------------- */
 export async function renderMaintenance(main, state, { rest }) {
   loading(main);
   let wos = [], board = [];
@@ -214,7 +214,7 @@ export async function renderMaintenance(main, state, { rest }) {
 
   const open = wos.filter(w => w.status !== 'closed' && w.status !== 'cancelled');
   main.innerHTML = wrap(`
-    ${card('بلاغات الصيانة', `${fmt(open.length)} مفتوح من ${fmt(wos.length)}`, `
+    ${card('أوامر الشغل', `${fmt(open.length)} مفتوح من ${fmt(wos.length)}`, `
       <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">رقم الأمر</th>
@@ -238,7 +238,7 @@ export async function renderMaintenance(main, state, { rest }) {
             <td class="py-2.5 pe-2 text-slate-600">${esc(w.technician_name || '—')}</td>
             <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
           </tr>`;
-        }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش بلاغات</td></tr>'}
+        }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش أوامر شغل</td></tr>'}
         </tbody></table></div>`, 'mb-4')}
 
     ${card('المرور الدوري الشهري', `${fmt(board.length)} صف`, `
