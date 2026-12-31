@@ -29,6 +29,16 @@ function parseHash() {
   return { view, param, sub };
 }
 
+// الشاشات المعروفة — أي عنوان تاني بيرجع للوحة القيادة
+const KNOWN_VIEWS = new Set([
+  'dashboard', 'facilities', 'companies', 'company', 'assets', 'notifications',
+  'maintenance', 'wo', 'billing', 'backup', 'users', 'admin', 'invoice',
+]);
+
+function viewOf(h) {
+  return KNOWN_VIEWS.has(h.view) ? h.view : 'dashboard';
+}
+
 const NAV = [
   { group: 'القائمة الرئيسية' },
   { key: 'dashboard', label: 'لوحة القيادة', icon: 'layout-dashboard' },
@@ -198,7 +208,7 @@ function renderLogin(error = '') {
       try { next = sessionStorage.getItem('esnad.next') || ''; sessionStorage.removeItem('esnad.next'); } catch {}
       if (next) {
         const h = (next.replace(/^#\/?/, '') || 'dashboard').split('/');
-        state.view = h[0]; state.param = h[1];
+        state.view = viewOf({ view: h[0] }); state.param = h[1];
         location.hash = next.replace(/^#?/, '#');
       }
       render();
@@ -235,11 +245,11 @@ async function bootstrap() {
 
 function sidebar() {
   const items = NAV.map(item => {
+    if (item.staffOnly && !state.isStaff) return '';
+    if (item.usersOnly && !state.canManageUsers) return '';
     if (item.group) {
       return `<div class="px-4 pt-4 pb-1.5 text-[10px] font-black text-slate-400 tracking-wider">${item.group}</div>`;
     }
-    if (item.staffOnly && !state.isStaff) return '';
-    if (item.usersOnly && !state.canManageUsers) return '';
     const active = state.view === item.key || (item.key === 'companies' && state.view === 'company');
     const badge = item.notif
       ? `<span id="notif-badge" class="hidden ms-auto text-[10px] font-black px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-rose-500 text-white'}"></span>`
@@ -393,11 +403,13 @@ async function renderInvoicePage() {
 
 window.addEventListener('hashchange', async () => {
   const h = parseHash();
-  state.view = h.view; state.param = h.param; state.sub = h.sub;
+  state.view = viewOf(h); state.param = h.param; state.sub = h.sub;
   if (isLoggedIn()) await render();
 });
 
 (async function start() {
+  const h0 = parseHash();
+  state.view = viewOf(h0); state.param = h0.param; state.sub = h0.sub;
   if (isLoggedIn()) { await bootstrap(); }
   await render();
 })();
