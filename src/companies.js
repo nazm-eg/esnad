@@ -83,7 +83,7 @@ export async function renderCompanies(main, state, { rest, toast }) {
           <h4 class="font-extrabold text-slate-900 text-sm">الشركات المتعاقدة</h4>
           <p class="text-[11px] text-slate-500 mt-0.5">بيانات الشركة وعقودها في مكان واحد</p>
         </div>
-        ${state.isStaff ? `<button id="add-company" class="shrink-0 text-[11px] font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-xl px-3.5 py-2 shadow-sm flex items-center gap-1.5">
+        ${state.isStaffAdmin ? `<button id="add-company" class="shrink-0 text-[11px] font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-xl px-3.5 py-2 shadow-sm flex items-center gap-1.5">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i> إضافة شركة</button>` : ''}
       </div>
       <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
@@ -244,7 +244,7 @@ export async function renderCompany(main, state, { rest, toast }) {
         </div>
         <div class="flex items-center gap-2">
           <span class="text-[10px] font-bold px-2.5 py-1 rounded-md ${company.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${company.active ? 'نشطة' : 'موقوفة'}</span>
-          ${state.isStaff ? `<button id="edit-company" class="text-[11px] font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg px-3 py-1.5 flex items-center gap-1">
+          ${state.isStaffAdmin ? `<button id="edit-company" class="text-[11px] font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg px-3 py-1.5 flex items-center gap-1">
             <i data-lucide="pencil" class="w-3.5 h-3.5"></i> تعديل البيانات</button>` : ''}
         </div>
       </div>
@@ -260,7 +260,7 @@ export async function renderCompany(main, state, { rest, toast }) {
       <div class="flex items-start justify-between gap-3 mb-3">
         <div><h4 class="font-extrabold text-slate-900 text-sm">عقود الشركة</h4>
           <p class="text-[11px] text-slate-500 mt-0.5">${fmt(contracts.length)} عقد — التسعير والمرورات المشمولة</p></div>
-        ${state.isStaff ? `<button id="add-contract" class="shrink-0 text-[11px] font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-xl px-3.5 py-2 shadow-sm flex items-center gap-1.5">
+        ${state.isStaffAdmin ? `<button id="add-contract" class="shrink-0 text-[11px] font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-xl px-3.5 py-2 shadow-sm flex items-center gap-1.5">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i> عقد جديد</button>` : ''}
       </div>
       <div class="grid lg:grid-cols-2 gap-3">
