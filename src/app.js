@@ -57,13 +57,10 @@ function renderLogin(error = '') {
           <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/5"></div>
           <div class="absolute bottom-0 right-0 w-64 h-64 rounded-full bg-white/5 translate-y-1/3"></div>
 
-          <div class="flex items-center gap-3 lg:gap-4 relative">
-            <div class="bg-white rounded-2xl p-2 lg:p-3 shadow-lg shadow-black/10">
-              <img src="./assets/logo-mark.png" alt="إسناد" class="w-11 h-11 lg:w-16 lg:h-16 rounded-xl">
-            </div>
-            <div>
-              <p class="text-[10px] lg:text-[11px] font-bold text-white/70">الهيئة العامة للرعاية الصحية</p>
-              <h1 class="text-base lg:text-2xl font-black leading-tight">برنامج الشركات المتعاقدة</h1>
+          <div class="relative w-full lg:w-auto flex justify-center lg:justify-start">
+            <div class="bg-white rounded-2xl px-4 py-3 lg:px-7 lg:py-5 shadow-xl shadow-black/15">
+              <img src="./assets/logo-lockup-mobile.png" alt="إسناد — برنامج الشركات المتعاقدة" class="h-16 lg:hidden w-auto">
+              <img src="./assets/logo-lockup.png" alt="إسناد — برنامج الشركات المتعاقدة" class="hidden lg:block lg:h-40 w-auto">
             </div>
           </div>
 
@@ -185,12 +182,8 @@ function sidebar() {
   }).join('');
   return `
     <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-white border-l border-slate-200/80 flex flex-col">
-      <div class="p-5 flex items-center gap-3 border-b border-slate-100">
-        <img src="./assets/logo-mark.png" alt="إسناد" class="w-11 h-11 rounded-xl">
-        <div>
-          <span class="text-[10px] font-bold text-primary-600 block">الهيئة العامة للرعاية الصحية</span>
-          <h1 class="font-black text-base text-slate-900 leading-tight">منظومة العقود الذكية</h1>
-        </div>
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-center">
+        <img src="./assets/logo-lockup.png" alt="إسناد" class="h-12 w-auto">
       </div>
       <div class="px-5 pt-4">
         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
