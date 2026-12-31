@@ -1,17 +1,29 @@
 import { CONFIG } from './config.js';
 
 const SESSION_KEY = 'esnad.session';
+const REMEMBER_KEY = 'esnad.remember';
 
+// «تذكرني» بيحدد مكان تخزين الجلسة: localStorage (يفضل بعد قفل المتصفح)
+// أو sessionStorage (يروح مع الجلسة). الاختيار نفسه بيتخزن في localStorage.
 export function getSession() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+  try {
+    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+    return JSON.parse(raw || 'null');
+  } catch { return null; }
 }
-export function setSession(s) {
-  if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
-  else localStorage.removeItem(SESSION_KEY);
+export function setSession(s, { remember } = {}) {
+  const keep = remember !== undefined ? remember : localStorage.getItem(REMEMBER_KEY) === '1';
+  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  if (s) {
+    localStorage.setItem(REMEMBER_KEY, keep ? '1' : '0');
+    (keep ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(s));
+  }
 }
+export function rememberMe() { return localStorage.getItem(REMEMBER_KEY) === '1'; }
 export function isLoggedIn() { return !!getSession()?.access_token; }
 
-export async function login(email, password) {
+export async function login(email, password, { remember = true } = {}) {
   const res = await fetch(`${CONFIG.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: { apikey: CONFIG.ANON_KEY, 'Content-Type': 'application/json' },
@@ -22,7 +34,7 @@ export async function login(email, password) {
     const msg = body.error_description || body.msg || body.message || 'تعذر الدخول';
     throw new Error(msg === 'Invalid login credentials' ? 'البريد أو كلمة المرور غلط' : msg);
   }
-  setSession(body);
+  setSession(body, { remember });
   return body;
 }
 
