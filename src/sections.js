@@ -60,7 +60,7 @@ export async function renderFacilities(main, state, { rest }) {
 
   main.innerHTML = wrap(`
     ${card('المنشآت الصحية المتعاقدة', `${fmt(facilities.length)} منشأة مسجلة`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">المنشأة</th>
           <th class="text-right font-bold py-2 pe-2">المدينة</th>
@@ -155,7 +155,7 @@ export async function renderAssets(main, state, { rest }) {
         <p class="text-xl font-black text-slate-900 mt-1">${fmt(n)}</p></div>`).join('')}
     </div>
     ${card('سجل الأصول والأجهزة', `${fmt(assets.length)} أصل`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">الكود</th>
           <th class="text-right font-bold py-2 pe-2">النوع</th>
@@ -192,7 +192,7 @@ export async function renderMaintenance(main, state, { rest }) {
   const open = wos.filter(w => w.status !== 'closed' && w.status !== 'cancelled');
   main.innerHTML = wrap(`
     ${card('بلاغات الصيانة', `${fmt(open.length)} مفتوح من ${fmt(wos.length)}`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">رقم الأمر</th>
           <th class="text-right font-bold py-2 pe-2">التاريخ</th>
@@ -219,7 +219,7 @@ export async function renderMaintenance(main, state, { rest }) {
         </tbody></table></div>`, 'mb-4')}
 
     ${card('المرور الدوري الشهري', `${fmt(board.length)} صف`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">الجهاز</th>
           <th class="text-right font-bold py-2 pe-2">الفترة</th>
@@ -239,32 +239,83 @@ export async function renderMaintenance(main, state, { rest }) {
 }
 
 /* --------------------------- الفوترة والمستخلصات --------------------------- */
-export async function renderBilling(main, state, { rest }) {
+const ST_INV = { draft: ['مسودة', 'bg-amber-50 text-amber-700'], issued: ['صادرة', 'bg-emerald-50 text-emerald-700'], void: ['ملغاة', 'bg-slate-100 text-slate-500'] };
+
+export async function renderBilling(main, state, { rest, toast }) {
   loading(main);
-  let lines = [], cycles = [], contracts = [];
+  let lines = [], cycles = [], contracts = [], invoices = [];
   try {
-    [lines, cycles, contracts] = await Promise.all([
-      rest('v_billing_lines?select=id,cycle_id,contract_id,kind,description,amount_piastres,status,invoice_ref,period_from,period_to,reverses_line_id&order=created_at.desc&limit=200'),
+    [lines, cycles, contracts, invoices] = await Promise.all([
+      rest('v_billing_lines?select=id,cycle_id,contract_id,kind,description,amount_piastres,status,invoice_ref,invoice_number,invoice_id,period_from,period_to,reverses_line_id&order=created_at.desc&limit=300'),
       rest('v_maintenance_cycles?select=id,contract_id,period_start,period_end,status&order=period_start.desc'),
       rest('v_contracts?select=id,code,title'),
+      rest('v_invoices?select=id,number,status,total_piastres,period_from,period_to,issued_at,company_name,contract_code&order=issued_at.desc&limit=50'),
     ]);
   } catch (e) { return errorBox(main, e.message); }
   const con = Object.fromEntries(contracts.map(c => [c.id, c]));
 
   const KIND = { periodic_visit: 'مرور دوري', flat_monthly: 'ثابت شهري', extra_visit: 'زيارة زيادة', work_order: 'أمر شغل', adjustment: 'إشعار دائن' };
-  const ST = { draft: ['مسودة', 'bg-amber-50 text-amber-700'], issued: ['صادر', 'bg-emerald-50 text-emerald-700'], void: ['ملغي', 'bg-slate-100 text-slate-500'] };
 
-  const issuedTotal = lines.filter(l => l.status === 'issued').reduce((s, l) => s + Number(l.amount_piastres || 0), 0);
+  const issuedTotal = invoices.filter(i => i.status === 'issued').reduce((s, i) => s + Number(i.total_piastres || 0), 0);
   const draftTotal = lines.filter(l => l.status === 'draft').reduce((s, l) => s + Number(l.amount_piastres || 0), 0);
 
+  // الدورات اللي فيها بنود مسودة ومفيش عليها مستخلص بعد
+  const draftByCycle = {};
+  for (const l of lines) if (l.status === 'draft' && l.cycle_id) {
+    const d = draftByCycle[l.cycle_id] || (draftByCycle[l.cycle_id] = { n: 0, sum: 0 });
+    d.n++; d.sum += Number(l.amount_piastres || 0);
+  }
+  const ready = cycles.filter(c => draftByCycle[c.id]);
+
   main.innerHTML = wrap(`
-    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-      <div class="kpi-card rounded-2xl p-4"><p class="text-[11px] font-bold text-slate-500">إجمالي الصادر</p><p class="text-2xl font-black text-slate-900 mt-1">${egp(issuedTotal)}</p></div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="kpi-card rounded-2xl p-4"><p class="text-[11px] font-bold text-slate-500">إجمالي المستخلصات الصادرة</p><p class="text-2xl font-black text-slate-900 mt-1">${egp(issuedTotal)}</p></div>
       <div class="kpi-card rounded-2xl p-4"><p class="text-[11px] font-bold text-slate-500">مسودات غير مصدرة</p><p class="text-2xl font-black text-slate-900 mt-1">${egp(draftTotal)}</p></div>
-      <div class="kpi-card rounded-2xl p-4"><p class="text-[11px] font-bold text-slate-500">دورات الشهر</p><p class="text-2xl font-black text-slate-900 mt-1">${fmt(cycles.length)}</p></div>
+      <div class="kpi-card rounded-2xl p-4"><p class="text-[11px] font-bold text-slate-500">عدد المستخلصات</p><p class="text-2xl font-black text-slate-900 mt-1">${fmt(invoices.length)}</p></div>
+      <div class="kpi-card rounded-2xl p-4"><p class="text-[11px] font-bold text-slate-500">دورات جاهزة للإصدار</p><p class="text-2xl font-black text-slate-900 mt-1">${fmt(ready.length)}</p></div>
     </div>
-    ${card('بنود الفوترة', `${fmt(lines.length)} بند`, `
-      <div class="overflow-x-auto"><table class="w-full text-xs">
+
+    ${card('المستخلصات والمطالبات', 'كل مستخلص ليه رقم وفترة وإجمالي، وبيتطبع على A4', `
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
+        <thead><tr class="text-slate-500 border-b border-slate-100">
+          <th class="text-right font-bold py-2 pe-2">رقم المستخلص</th>
+          <th class="text-right font-bold py-2 pe-2">الجهة</th>
+          <th class="text-right font-bold py-2 pe-2">العقد</th>
+          <th class="text-right font-bold py-2 pe-2">الفترة</th>
+          <th class="text-right font-bold py-2 pe-2">الإجمالي</th>
+          <th class="text-right font-bold py-2 pe-2">الحالة</th>
+          <th class="text-right font-bold py-2"></th>
+        </tr></thead>
+        <tbody>
+        ${invoices.length ? invoices.map(i => {
+          const st = ST_INV[i.status] || ST_INV.draft;
+          return `<tr class="border-b border-slate-50 last:border-0">
+            <td class="py-2.5 pe-2 font-mono text-[11px] font-bold text-slate-700">${esc(i.number)}</td>
+            <td class="py-2.5 pe-2 text-slate-700 max-w-[180px] truncate">${esc(i.company_name || '—')}</td>
+            <td class="py-2.5 pe-2 font-mono text-[11px] text-slate-500">${esc(i.contract_code || '—')}</td>
+            <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${date(i.period_from)} ← ${date(i.period_to)}</td>
+            <td class="py-2.5 pe-2 font-bold text-slate-800">${egp(i.total_piastres)}</td>
+            <td class="py-2.5 pe-2"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
+            <td class="py-2.5"><a href="#/invoice/${i.id}" class="inline-flex items-center gap-1 text-[11px] font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg px-2.5 py-1">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> عرض وطباعة</a></td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش مستخلصات صادرة لسه</td></tr>'}
+        </tbody></table></div>`)}
+
+    ${state.isStaff ? card('دورات جاهزة للإصدار', 'الدورات اللي فيها بنود مسودة ومستنية مستخلص', `
+      <div class="space-y-2">
+      ${ready.length ? ready.map(c => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2.5">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-800">${esc(con[c.contract_id]?.code || '—')} • ${date(c.period_start)} ← ${date(c.period_end)}</p>
+          <p class="text-[11px] text-slate-500">${fmt(draftByCycle[c.id].n)} بند • ${egp(draftByCycle[c.id].sum)}</p>
+        </div>
+        <button data-cycle="${c.id}" class="issue-btn shrink-0 text-[11px] font-bold text-white bg-gradient-to-l from-primary-700 to-primary-600 rounded-lg px-3 py-1.5 shadow-sm">
+          إصدار مستخلص</button>
+      </div>`).join('') : '<p class="text-xs text-slate-400 py-3 text-center">كل الدورات صدرت مستخلصاتها</p>'}
+      </div>`) : ''}
+
+    ${card('بنود الفوترة', `${fmt(lines.length)} بند — البنود بتيجي من المرورات الدورية المسجّلة فقط`, `
+      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">العقد</th>
           <th class="text-right font-bold py-2 pe-2">النوع</th>
@@ -276,16 +327,31 @@ export async function renderBilling(main, state, { rest }) {
         </tr></thead>
         <tbody>
         ${lines.length ? lines.map(l => {
-          const st = ST[l.status] || ST.draft;
+          const st = ST_INV[l.status] || ST_INV.draft;
           return `<tr class="border-b border-slate-50 last:border-0">
             <td class="py-2.5 pe-2 font-mono text-[11px] text-slate-600">${esc(con[l.contract_id]?.code || '—')}</td>
             <td class="py-2.5 pe-2 text-slate-700">${KIND[l.kind] || l.kind}</td>
             <td class="py-2.5 pe-2 text-slate-600 max-w-[260px] truncate">${esc(l.description)}</td>
             <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${l.period_from ? date(l.period_from) : '—'}</td>
             <td class="py-2.5 pe-2 font-bold ${Number(l.amount_piastres) < 0 ? 'text-rose-600' : 'text-slate-800'}">${egp(l.amount_piastres)}</td>
-            <td class="py-2.5 pe-2 text-slate-500 font-mono text-[11px]">${esc(l.invoice_ref || '—')}</td>
+            <td class="py-2.5 pe-2 text-slate-500 font-mono text-[11px]">${esc(l.invoice_number || l.invoice_ref || '—')}</td>
             <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش بنود فوترة</td></tr>'}
         </tbody></table></div>`)}`);
+
+  main.querySelectorAll('.issue-btn').forEach(btn => btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'جاري الإصدار…';
+    try {
+      const r = await rest('rpc/esnad_issue_invoice', { method: 'POST', body: { p_cycle_id: btn.dataset.cycle } });
+      const res = Array.isArray(r) ? r[0] : r;
+      toast(`اتعمل المستخلص ${res?.number || ''} بإجمالي ${egp(res?.total_piastres)}`, 'ok');
+      renderBilling(main, state, { rest, toast });
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'إصدار مستخلص';
+      toast(e.message, 'err');
+    }
+  }));
 }
