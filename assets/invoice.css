@@ -4,7 +4,9 @@
    ومفيش نسخة تانية للبرنت. اللي على الشاشة هو اللي بيتطبع بالحرف.
    ================================================================ */
 
-.inv-scroll{overflow-x:auto;overflow-y:visible;padding:16px 12px}
+.inv-scroll{overflow-x:hidden;overflow-y:visible;padding:16px 12px}
+/* الغلاف بيعمل تصغير نسبة فقط — الورقة جواه ثابتة 210mm بالحرف */
+.inv-fit{display:flex;justify-content:center;width:100%;transform-origin:top center}
 .inv-sheet{
   width:210mm;min-height:297mm;box-sizing:border-box;
   margin:0 auto;padding:14mm 13mm;
@@ -36,13 +38,10 @@
 .inv-qr-svg{width:16mm;height:16mm;display:block;shape-rendering:crispEdges;background:#fff}
 .inv-qr span{font-size:6pt;color:#475569;width:22mm;text-align:center;line-height:1.2;direction:rtl;white-space:normal}
 
-/* ---------- بلوك البيانات: ٤ خانات على شبكة واحدة ---------- */
-.inv-meta{display:table;width:100%;table-layout:fixed;border-collapse:collapse;margin:8pt 0 0}
-.inv-meta>div{display:table-cell;vertical-align:top;padding:0 6pt 0 0;height:24pt}
-.inv-meta>div:nth-child(1){width:32%}
-.inv-meta>div:nth-child(2){width:26%}
-.inv-meta>div:nth-child(3){width:24%}
-.inv-meta>div:nth-child(4){width:18%}
+/* ---------- بلوك البيانات: عمودين × ٣ سطور ---------- */
+.inv-meta{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm;row-gap:4pt;margin:8pt 0 0}
+.inv-meta>div{min-height:22pt;vertical-align:top}
+.inv-meta>div.m-full{grid-column:1 / -1;min-height:0;margin-top:2pt}
 .inv-meta span{display:block;font-size:7.5pt;line-height:1.2;color:#6b7a8c;font-weight:700}
 .inv-meta b{display:block;font-size:9.5pt;line-height:1.3;margin-top:1pt;font-weight:700;color:#12202e;white-space:normal}
 .inv-meta b.num{white-space:nowrap}
@@ -95,5 +94,6 @@
   .no-print{display:none!important}
   .bg-surface-100,.min-h-screen,main,#app{background:#fff!important;padding:0!important;margin:0!important}
   .inv-scroll{overflow:visible!important;padding:0!important;margin:0!important}
+  .inv-fit{transform:none!important;height:auto!important;display:block!important}
   .inv-sheet{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important}
 }
