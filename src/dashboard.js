@@ -8,7 +8,7 @@ const egp = p => `${fmt((p || 0) / 100)} ج.م`;
 
 const STATUS = {
   new: { t: 'جديد', c: 'bg-slate-100 text-slate-600' },
-  assigned: { t: 'تم التعيين', c: 'bg-blue-50 text-blue-700' },
+  assigned: { t: 'تم التعيين', c: 'bg-teal-50 text-teal-700' },
   in_progress: { t: 'جاري التنفيذ', c: 'bg-amber-50 text-amber-700' },
   completed: { t: 'منجز', c: 'bg-emerald-50 text-emerald-700' },
   closed: { t: 'مقفول', c: 'bg-slate-100 text-slate-500' },
@@ -82,7 +82,7 @@ export async function renderDashboard(main, state, { rest }) {
   const facById = Object.fromEntries(facilities.map(f => [f.id, f]));
   const assetById = Object.fromEntries(assets.map(a => [a.id, a]));
 
-  // أسطول: يعمل / صيانة (عليه بلاغ مفتوح) / متوقف
+  // أسطول: يعمل / صيانة (عليه أمر شغل مفتوح) / متوقف
   const openAssetIds = new Set(openWos.map(w => w.asset_id).filter(Boolean));
   const working = activeAssets.filter(a => !openAssetIds.has(a.id)).length;
   const inMaint = activeAssets.filter(a => openAssetIds.has(a.id)).length;
@@ -115,7 +115,7 @@ export async function renderDashboard(main, state, { rest }) {
         بجميع المستشفيات والمراكز الطبية.
       </p>
       <div class="flex flex-wrap gap-2 mt-4">
-        <a href="#/maintenance" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5"></i> بلاغات الصيانة</a>
+        <a href="#/maintenance" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5"></i> أوامر الشغل</a>
         <a href="#/billing" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 flex items-center gap-1.5"><i data-lucide="receipt" class="w-3.5 h-3.5"></i> الفوترة والمستخلصات</a>
         <a href="#/assets" class="text-[11px] font-bold bg-white/15 hover:bg-white/25 rounded-xl px-3 py-2 flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> سجل الأصول</a>
       </div>
@@ -124,9 +124,9 @@ export async function renderDashboard(main, state, { rest }) {
     <!-- KPI -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
       ${kpi({ label: 'المنشآت الصحية المتعاقدة', value: fmt(facilities.filter(f => f.active).length), sub: `${contracts.filter(c => c.active).length} عقد نشط`, icon: 'hospital', tone: 'bg-primary-50 text-primary-600' })}
-      ${kpi({ label: 'الأصول (تصوير + IT وشبكات)', value: fmt(assets.length), sub: `${fmt(readiness)}% جاهزية • ${fmt(copiers)} تصوير • ${fmt(its)} كمبيوتر وشبكات`, icon: 'printer', tone: 'bg-indigo-50 text-indigo-600' })}
-      ${kpi({ label: 'بلاغات الصيانة المفتوحة', value: fmt(openWos.length), sub: `${fmt(doneWos.length)} منجز`, icon: 'wrench', tone: 'bg-amber-50 text-amber-600' })}
-      ${kpi({ label: 'إجمالي المستحقات المفوترة', value: egp(totalBilled).replace(' ج.م', ''), unit: 'ج.م', sub: `${fmt(invoices.size)} مستخلص صادر`, icon: 'receipt', tone: 'bg-emerald-50 text-emerald-600' })}
+      ${kpi({ label: 'الأصول (تصوير + IT وشبكات)', value: fmt(assets.length), sub: `${fmt(readiness)}% جاهزية • ${fmt(copiers)} تصوير • ${fmt(its)} كمبيوتر وشبكات`, icon: 'printer', tone: 'bg-primary-50 text-primary-700' })}
+      ${kpi({ label: 'أوامر الشغل المفتوحة', value: fmt(openWos.length), sub: `${fmt(doneWos.length)} منجز`, icon: 'wrench', tone: 'bg-gold-50 text-gold-600' })}
+      ${kpi({ label: 'إجمالي المستحقات المفوترة', value: egp(totalBilled).replace(' ج.م', ''), unit: 'ج.م', sub: `${fmt(invoices.size)} مستخلص صادر`, icon: 'receipt', tone: 'bg-teal-50 text-teal-700' })}
     </div>
 
     <!-- الرسوم -->
@@ -155,7 +155,7 @@ export async function renderDashboard(main, state, { rest }) {
       </div>
     </div>
 
-    <!-- العقود + أحدث البلاغات -->
+    <!-- العقود + أحدث أوامر الشغل -->
     <div class="grid lg:grid-cols-3 gap-4">
       <div class="bg-white rounded-2xl border border-slate-200/80 p-4 lg:p-5">
         <div class="flex items-center justify-between mb-3">
@@ -179,11 +179,11 @@ export async function renderDashboard(main, state, { rest }) {
 
       <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-4 lg:p-5 overflow-hidden">
         <div class="flex items-center justify-between mb-3">
-          <h4 class="font-extrabold text-slate-900 text-sm">أحدث بلاغات الصيانة والزيارات</h4>
-          <a href="#/maintenance" class="text-[11px] font-bold text-primary-600">سجل الصيانة</a>
+          <h4 class="font-extrabold text-slate-900 text-sm">أحدث أوامر الشغل والزيارات</h4>
+          <a href="#/maintenance" class="text-[11px] font-bold text-primary-600">سجل أوامر الشغل</a>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-xs">
+          <table class="w-full text-xs min-w-[600px]">
             <thead>
               <tr class="text-slate-500 border-b border-slate-100">
                 <th class="text-right font-bold py-2 pe-2">التاريخ</th>
@@ -205,7 +205,7 @@ export async function renderDashboard(main, state, { rest }) {
                   <td class="py-2.5 pe-2 text-slate-600 max-w-[220px] truncate">${esc(w.description || '—')}</td>
                   <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st.c}">${st.t}</span></td>
                 </tr>`;
-              }).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">مفيش بلاغات مسجلة</td></tr>'}
+              }).join('') : '<tr><td colspan="5" class="py-6 text-center text-slate-400">مفيش أوامر شغل مسجلة</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -224,7 +224,7 @@ export async function renderDashboard(main, state, { rest }) {
           datasets: [{
             label: 'المستحقات (ج.م)',
             data: facRows.length ? facRows.map(r => r.amount) : [0],
-            backgroundColor: '#2563eb',
+            backgroundColor: '#1f8a8a',
             borderRadius: 10,
             barThickness: 34,
           }],
@@ -248,7 +248,7 @@ export async function renderDashboard(main, state, { rest }) {
           labels: ['تعمل بكفاءة', 'تحتاج صيانة', 'متوقفة'],
           datasets: [{
             data: total ? [working, inMaint, stopped] : [1, 0, 0],
-            backgroundColor: total ? ['#10b981', '#f59e0b', '#f43f5e'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
+            backgroundColor: total ? ['#1f8a8a', '#c9a227', '#b42318'] : ['#e2e8f0', '#e2e8f0', '#e2e8f0'],
             borderWidth: 0,
           }],
         },
