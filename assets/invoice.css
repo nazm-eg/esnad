@@ -18,12 +18,11 @@
 }
 
 /* ---------- الترويسة: ٣ كتل على نفس الخط العلوي ---------- */
-.inv-head{display:table;width:100%;table-layout:fixed;border-bottom:2pt solid #123c5e;padding-bottom:8pt}
+.inv-head{display:table;width:100%;table-layout:fixed;border-bottom:2pt solid #123c5e;padding-bottom:6pt}
 .inv-brand{display:table-cell;vertical-align:top;width:58%}
-.inv-logo{width:36mm;height:auto;display:block}
-.inv-brand-name{font-size:10pt;font-weight:800;color:#0d3454;margin:2pt 0 0}
-.inv-brand-sub{font-size:7.5pt;color:#6b7a8c;margin:1pt 0 0}
-.inv-brand-dept{font-size:9pt;font-weight:800;color:#0d3454;margin:2pt 0 0;line-height:1.35}
+.inv-logo{width:29mm;height:auto;display:block}
+.inv-brand-name{font-size:10pt;font-weight:800;color:#0d3454;margin:1pt 0 0}
+.inv-brand-dept{font-size:9pt;font-weight:800;color:#0d3454;margin:1pt 0 0;line-height:1.25}
 .inv-title{display:table-cell;vertical-align:top;width:42%;text-align:left}
 .inv-title-in{display:flex;align-items:flex-start;gap:5mm;direction:ltr;justify-content:flex-start}
 .inv-title-txt{text-align:left;direction:rtl}
