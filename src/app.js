@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { renderDashboard } from './dashboard.js';
 import { renderFacilities, renderAssets, renderMaintenance, renderBilling } from './sections.js';
 import { renderAdmin } from './admin.js';
-import { renderInvoice } from './invoice.js';
+import { renderInvoicePrint, renderInvoiceDetails } from './invoice.js';
 import { renderCompanies, renderCompany } from './companies.js';
 
 const root = document.getElementById('app');
@@ -14,13 +14,14 @@ const state = {
   email: '',
   view: parseHash().view,
   param: parseHash().param,
+  sub: parseHash().sub,
   openWos: 0,
 };
 
 function parseHash() {
   const raw = (location.hash || '#/dashboard').replace(/^#\/?/, '') || 'dashboard';
-  const [view, param] = raw.split('/');
-  return { view, param };
+  const [view, param, sub] = raw.split('/');
+  return { view, param, sub };
 }
 
 const NAV = [
@@ -239,6 +240,14 @@ function renderLogin(error = '') {
     try {
       await login(email, password, { remember });
       await bootstrap();
+      // لو كان جاي من لينك مباشر (QR مطالبة) نرجّعه لنفس المكان
+      let next = '';
+      try { next = sessionStorage.getItem('esnad.next') || ''; sessionStorage.removeItem('esnad.next'); } catch {}
+      if (next) {
+        const h = (next.replace(/^#\/?/, '') || 'dashboard').split('/');
+        state.view = h[0]; state.param = h[1];
+        location.hash = next.replace(/^#?/, '#');
+      }
       render();
     } catch (err) {
       renderLogin(err.message);
@@ -325,7 +334,13 @@ function placeholder(title) {
 }
 
 async function render() {
-  if (!isLoggedIn()) { renderLogin(); return; }
+  if (!isLoggedIn()) {
+    // لو جاي من لينك مباشر (زي QR المطالبة) نحفظ المسار ونروحله بعد الدخول
+    const want = location.hash && !/^#\/?(dashboard)?$/.test(location.hash) ? location.hash : '';
+    if (want) { try { sessionStorage.setItem('esnad.next', want); } catch {} }
+    renderLogin();
+    return;
+  }
   if (state.view === 'invoice') { await renderInvoicePage(); return; }
   const titles = {
     dashboard: 'لوحة القيادة والإحصائيات',
@@ -408,13 +423,16 @@ async function renderInvoicePage() {
     </div>`);
   root.appendChild(shell);
   const main = shell.querySelector('#view');
-  try { await renderInvoice(main, state, { rest, toast }); }
+  try {
+    if (state.sub === 'print') await renderInvoicePrint(main, state, { rest, toast });
+    else await renderInvoiceDetails(main, state, { rest, toast });
+  }
   catch (e) { main.innerHTML = `<div class="p-8 text-center text-rose-600 font-bold">${String(e.message || e)}</div>`; }
 }
 
 window.addEventListener('hashchange', async () => {
   const h = parseHash();
-  state.view = h.view; state.param = h.param;
+  state.view = h.view; state.param = h.param; state.sub = h.sub;
   if (isLoggedIn()) await render();
 });
 
