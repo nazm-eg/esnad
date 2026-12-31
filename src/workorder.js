@@ -1,4 +1,5 @@
 /* أمر الشغل: التفاصيل، تنفيذ الزيارة، الإقفال، والخط الزمني. */
+import { printVisitReport } from './visit-report.js';
 
 const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n || 0));
 const egp = p => `${fmt((p || 0) / 100)} ج.م`;
@@ -98,6 +99,10 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
         <div class="text-[12.5px] text-slate-700 mt-0.5 leading-relaxed">${esc(wo.description || '—')}</div></div>`)}
 
     ${card('الزيارات', `${visits.length} زيارة`, visits.length ? `
+      ${visits.length > 1 ? `<div class="flex justify-end mb-2">
+        <button id="print-all-visits" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary-700 bg-primary-50 rounded-lg px-3 py-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة كل الزيارات (${visits.length} صفحات)</button>
+      </div>` : ''}
       <div class="space-y-3">
       ${visits.map(v => {
         const vst = WO_AR[v.status] || WO_AR.new;
@@ -146,12 +151,14 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
               </form>`}
           </div>
 
-          <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
             <div class="text-[11.5px] font-bold text-slate-700">إجمالي الزيارة: <span class="text-primary-700">${egp(vTotal)}</span></div>
-            ${v.status === 'closed' ? '' : `<div class="flex items-center gap-2">
-              <button data-edit-visit="${v.id}" class="text-[11px] font-bold text-primary-700 bg-primary-50 rounded-lg px-3 py-1.5">تسجيل الزيارة</button>
-              <button data-close-visit="${v.id}" class="text-[11px] font-bold text-white bg-emerald-600 rounded-lg px-3 py-1.5">إقفال</button>
-            </div>`}
+            <div class="flex items-center gap-2">
+              <button data-print-visit="${v.id}" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة</button>
+              ${v.status === 'closed' ? '' : `<button data-edit-visit="${v.id}" class="text-[11px] font-bold text-primary-700 bg-primary-50 rounded-lg px-3 py-1.5">تسجيل الزيارة</button>
+              <button data-close-visit="${v.id}" class="text-[11px] font-bold text-white bg-emerald-600 rounded-lg px-3 py-1.5">إقفال</button>`}
+            </div>
           </div>
         </div>`;
       }).join('')}
@@ -261,6 +268,17 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
       }
     });
   };
+
+  main.querySelectorAll('[data-print-visit]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const v = visits.find(x => x.id === btn.dataset.printVisit);
+      if (v) await printVisitReport({ wo, company, visits: [v], parts }, { toast });
+    });
+  });
+
+  main.querySelector('#print-all-visits')?.addEventListener('click', async () => {
+    await printVisitReport({ wo, company, visits, parts }, { toast });
+  });
 
   main.querySelectorAll('[data-edit-visit]').forEach(btn => {
     btn.addEventListener('click', () => {
