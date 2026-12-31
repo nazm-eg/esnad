@@ -123,7 +123,6 @@ export async function renderCompanies(main, state, { rest, toast }) {
           <p class="text-[11px] font-black text-primary-700 mb-2">بيانات الشركة</p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${field('اسم الشركة', 'name', { required: true, placeholder: 'الاسم الرسمي' })}
-            ${field('الكود', 'code', { required: true, ltr: true, placeholder: 'CPM' })}
             <label class="block"><span class="block text-[11px] font-bold text-slate-600 mb-1">النوع</span>
               <select name="kind" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                 <option value="printer_service">صيانة تصوير وطابعات</option>
@@ -137,12 +136,16 @@ export async function renderCompanies(main, state, { rest, toast }) {
             ${field('السجل التجاري', 'commercial_register', { ltr: true })}
             ${field('الرقم الضريبي', 'tax_id', { ltr: true })}
           </div>
+          <p class="mt-2 text-[10.5px] text-slate-500 flex items-center gap-1.5">
+            <span class="inline-flex items-center justify-center w-4 h-4 rounded-md bg-primary-50 text-primary-700 text-[9px] font-black">#</span>
+            كود الشركة بيتولّد أوتوماتيك (ESN-C-001) ومش بيتغير بعد الحفظ.
+          </p>
           <div class="mt-3">${field('ملاحظات', 'notes')}</div>
         </div>
         <div class="pt-3 border-t border-slate-100">
           <p class="text-[11px] font-black text-primary-700 mb-2">العقد (اختياري — تقدر تضيفه بعدين من ملف الشركة)</p>
+          <p class="text-[10.5px] text-slate-500 mb-2">كود العقد بيتولّد أوتوماتيك (ESN-K-001) كمان.</p>
           <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            ${field('كود العقد', 'contract_code', { ltr: true, placeholder: 'CPM-2027' })}
             ${field('عنوان العقد', 'contract_title', { placeholder: 'صيانة ماكينات التصوير' })}
             <label class="block"><span class="block text-[11px] font-bold text-slate-600 mb-1">طريقة التسعير</span>
               <select name="pricing_model" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
@@ -173,19 +176,19 @@ export async function renderCompanies(main, state, { rest, toast }) {
       const val = n => (f[n]?.value || '').trim();
       try {
         const r = await rest('rpc/esnad_create_company_full', { method: 'POST', body: {
-          p_code: val('code'), p_name: val('name'), p_kind: val('kind'),
+          p_code: null, p_name: val('name'), p_kind: val('kind'),
           p_contact_name: val('contact_name') || null, p_phone: val('phone') || null,
           p_email: val('email') || null, p_address: val('address') || null,
           p_commercial_register: val('commercial_register') || null, p_tax_id: val('tax_id') || null,
           p_notes: val('notes') || null,
-          p_contract_code: val('contract_code') || null, p_contract_title: val('contract_title') || null,
+          p_contract_code: null, p_contract_title: val('contract_title') || null,
           p_starts_on: val('starts_on') || null, p_ends_on: val('ends_on') || null,
           p_pricing_model: val('pricing_model'), p_included_visits: Number(val('included_visits') || 0),
           p_bill_work_orders: !!f.bill_work_orders.checked,
         } });
         const res = Array.isArray(r) ? r[0] : r;
         box.remove();
-        toast(`اتضافت الشركة ${res?.code || ''}`, 'ok');
+        toast(`اتضافت الشركة — الكود ${res?.code || ''}${res?.contract_code ? ' • العقد ' + res.contract_code : ''}`, 'ok');
         renderCompanies(main, state, { rest, toast });
       } catch (err) {
         btn.disabled = false; btn.textContent = 'حفظ الشركة';
@@ -306,7 +309,6 @@ export async function renderCompany(main, state, { rest, toast }) {
   main.querySelector('#add-contract')?.addEventListener('click', () => {
     const box = modal('عقد جديد', `
       <form id="k-form" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        ${field('كود العقد', 'code', { required: true, ltr: true })}
         ${field('عنوان العقد', 'title', { required: true })}
         <label class="block"><span class="block text-[11px] font-bold text-slate-600 mb-1">طريقة التسعير</span>
           <select name="pricing_model" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
@@ -333,13 +335,14 @@ export async function renderCompany(main, state, { rest, toast }) {
       const f = form.elements;
       const val = n => (f[n]?.value || '').trim();
       try {
-        await rest('rpc/esnad_create_contract', { method: 'POST', body: {
-          p_company_id: company.id, p_code: val('code'), p_title: val('title'),
+        const cr = await rest('rpc/esnad_create_contract', { method: 'POST', body: {
+          p_company_id: company.id, p_code: null, p_title: val('title'),
           p_starts_on: val('starts_on'), p_ends_on: val('ends_on') || null,
           p_pricing_model: val('pricing_model'), p_included_visits: Number(val('included_visits') || 0),
           p_bill_work_orders: !!f.bill_work_orders.checked,
         } });
-        box.remove(); toast('اتضاف العقد', 'ok');
+        const crr = Array.isArray(cr) ? cr[0] : cr;
+        box.remove(); toast(`اتضاف العقد — الكود ${crr?.code || ''}`, 'ok');
         renderCompany(main, state, { rest, toast });
       } catch (err) { btn.disabled = false; btn.textContent = 'حفظ العقد'; toast(err.message, 'err'); }
     });
