@@ -14,6 +14,10 @@
 .inv-num{font-size:15px;font-weight:800;margin:2px 0 0;color:#0f172a}
 .inv-state{display:inline-block;margin:4px 0 0;font-size:9px;font-weight:800;padding:1px 8px;border-radius:99px;background:#eaf5f5;color:#136a69}
 .inv-state.is-void{background:#f1f5f9;color:#64748b}
+.inv-qr{margin-top:6px;text-align:left}
+.inv-qr>div{width:64px;height:64px;display:inline-block}
+.inv-qr-svg{width:64px;height:64px;display:block}
+.inv-qr span{display:block;font-size:7.5px;color:#94a3b8;margin-top:2px}
 .inv-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:12px 0 14px;font-size:10.5px}
 .inv-meta span{display:block;color:#6b7a8c;font-size:9px;font-weight:700}
 .inv-meta b{font-weight:700;color:#12202e}
@@ -22,7 +26,11 @@
 .inv-table td{padding:6px 7px;border-bottom:1px solid #f1f5f9;vertical-align:top}
 .inv-table tbody tr:nth-child(even){background:#fafbfd}
 .inv-table .c-idx{width:24px;color:#94a3b8;text-align:center}
-.inv-table .c-kind{width:78px;color:#475569;font-size:9.5px}
+.inv-table .c-kind{width:72px;color:#475569;font-size:9.5px}
+.inv-table .c-fac{width:118px;font-size:9px;color:#475569}
+.inv-na{color:#94a3b8;font-style:italic}
+.inv-facline{font-size:10.5px;color:#475569;margin:-6px 0 10px}
+.inv-facline b{color:#0d3454}
 .inv-table .c-num{width:88px;text-align:left;font-variant-numeric:tabular-nums}
 .inv-table td.c-num{font-weight:700}
 .inv-table td.neg{color:#b42318}
@@ -75,6 +83,10 @@
   .inv-title{display:table-cell!important;vertical-align:middle!important;width:38%!important;text-align:left!important}
   .inv-brand-dept{font-size:9.5pt;font-weight:800;color:#0d3454}
   .inv-brand-sub{font-size:8pt}
+  .inv-qr>div,.inv-qr-svg{width:20mm;height:20mm}
+  .inv-qr span{font-size:6.5pt;color:#475569}
+  .inv-qr-svg{shape-rendering:crispEdges}
+  .inv-qr-svg{background:#fff!important}
   .inv-doc{font-size:11pt}
   .inv-num{font-size:13pt}
 
@@ -96,6 +108,7 @@
   .inv-table .c-idx{width:8mm}.inv-table .c-kind{width:22mm}.inv-table .c-num{width:24mm}
   .inv-total{font-size:12pt}
 
+  .inv-facline{font-size:9.5pt;margin:0 0 8pt!important;color:#334155}
   .inv-notes{margin-top:8pt;padding:6pt 8pt;font-size:8.5pt;break-inside:avoid}
   /* التوقيعات بعد المحتوى على طول، مش ملزوقة في آخر الصفحة */
   .inv-sign{margin-top:18pt!important;padding-top:0!important;break-inside:avoid;gap:24pt}
