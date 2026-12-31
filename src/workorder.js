@@ -43,6 +43,8 @@ const field = (k, v) => `<div><div class="text-[10.5px] font-bold text-slate-500
 
 export async function renderWorkOrder(main, state, { rest, toast }) {
   const woNumber = state.param;
+  // مسؤول أوامر الشغل بيشوف الأمر والتايم لاين بس، من غير أي إجراء تنفيذ
+  const canEdit = !state.staffRole || state.isStaffAdmin;
   main.innerHTML = `<div class="p-5 lg:p-8 text-center text-slate-400 text-sm">جاري تحميل أمر الشغل…</div>`;
   let wo, asg, company, visits = [], parts = [], lines = [], timeline = [];
   try {
@@ -134,9 +136,9 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
             ${vparts.length ? `<ul class="space-y-1">${vparts.map(p => `<li class="flex items-center justify-between text-[11.5px] text-slate-700">
                 <span>${esc(p.name)} × ${esc(p.qty)}</span>
                 <span class="flex items-center gap-2"><span class="font-bold">${egp(p.charge_piastres)}</span>
-                ${v.status === 'closed' ? '' : `<button data-del-part="${p.id}" class="text-rose-500 text-[11px] font-bold">حذف</button>`}</span></li>`).join('')}</ul>`
+                ${(v.status === 'closed' || !canEdit) ? '' : `<button data-del-part="${p.id}" class="text-rose-500 text-[11px] font-bold">حذف</button>`}</span></li>`).join('')}</ul>`
               : '<div class="text-[11px] text-slate-400">مفيش قطع مسجلة</div>'}
-            ${v.status === 'closed' ? '' : `<form data-part-form="${v.id}" class="mt-2 space-y-2">
+            ${(v.status === 'closed' || !canEdit) ? '' : `<form data-part-form="${v.id}" class="mt-2 space-y-2">
                 <label class="block"><span class="block text-[10.5px] font-bold text-slate-600 mb-0.5">اسم القطعة</span>
                   <input name="name" required class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-[12px]"></label>
                 <div class="grid grid-cols-3 gap-2">
@@ -156,7 +158,7 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
             <div class="flex items-center gap-2">
               <button data-print-visit="${v.id}" class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i> طباعة</button>
-              ${v.status === 'closed' ? '' : `<button data-edit-visit="${v.id}" class="text-[11px] font-bold text-primary-700 bg-primary-50 rounded-lg px-3 py-1.5">تسجيل الزيارة</button>
+              ${(v.status === 'closed' || !canEdit) ? '' : `<button data-edit-visit="${v.id}" class="text-[11px] font-bold text-primary-700 bg-primary-50 rounded-lg px-3 py-1.5">تسجيل الزيارة</button>
               <button data-close-visit="${v.id}" class="text-[11px] font-bold text-white bg-emerald-600 rounded-lg px-3 py-1.5">إقفال</button>`}
             </div>
           </div>
