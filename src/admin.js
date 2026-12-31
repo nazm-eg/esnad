@@ -105,47 +105,6 @@ export async function renderAdmin(main, state, { rest, toast }) {
 
   main.innerHTML = `<div class="p-5 lg:p-8 space-y-4">
 
-    <!-- الشركات -->
-    <div class="rounded-2xl bg-white/90 border border-slate-200/50 shadow-[0_10px_30px_-24px_rgba(13,52,84,.5)] p-5">
-      ${cardHead('building-2', 'bg-[#e7f5f5] text-[#14777a]', 'الشركات المتعاقدة', `${fmt(companies.length)} شركة`)}
-      <div class="flex items-center justify-between mb-3">
-        <p class="text-[11px] text-slate-400">التعطيل بيوقف دخول مستخدميها ويسيب التاريخ زي ما هو.</p>
-        <button id="add-company" class="text-[11px] font-bold text-white bg-gradient-to-l from-[#0d3454] to-[#1f8a8a] rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-1.5">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i> شركة جديدة
-        </button>
-      </div>
-
-      <form id="company-form" class="hidden mb-4 p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 grid sm:grid-cols-[1fr_150px_auto] gap-2 items-end">
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم الشركة</label>
-          <input name="name" required class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/30">
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">الكود</label>
-          <input name="code" required dir="ltr" pattern="[A-Za-z0-9_-]{2,20}" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-left focus:outline-none focus:ring-2 focus:ring-[#1f8a8a]/30">
-        </div>
-        <button type="submit" class="rounded-lg bg-slate-900 text-white text-xs font-bold px-4 py-2.5">حفظ</button>
-      </form>
-
-      <div class="overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
-        <thead><tr class="text-slate-400 border-b border-slate-100">
-          <th class="text-right font-bold py-2.5 pe-3">الشركة</th>
-          <th class="text-right font-bold py-2.5 pe-3">الكود</th>
-          <th class="text-right font-bold py-2.5 pe-3">مستخدمون</th>
-          <th class="text-right font-bold py-2.5 pe-3">الحالة</th>
-          <th class="text-right font-bold py-2.5">إجراء</th>
-        </tr></thead>
-        <tbody>
-        ${companies.length ? companies.map((c, i) => `<tr class="${i % 2 ? 'bg-slate-50/40' : ''}">
-          <td class="py-3 pe-3 font-extrabold text-slate-800">${esc(c.name)}</td>
-          <td class="py-3 pe-3 font-mono text-[11px] text-slate-400">${esc(c.code)}</td>
-          <td class="py-3 pe-3 text-slate-500">${fmt(byCompany[c.id] || 0)}</td>
-          <td class="py-3 pe-3"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${c.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${c.active ? 'نشطة' : 'موقوفة'}</span></td>
-          <td class="py-3">${actionBtn(c.active, `data-company="${c.id}" data-active="${c.active ? '0' : '1'}"`)}</td>
-        </tr>`).join('') : '<tr><td colspan="5" class="py-8 text-center text-slate-400">مفيش شركات</td></tr>'}
-        </tbody></table></div>
-    </div>
-
     <!-- المستخدمون -->
     <div class="rounded-2xl bg-white/90 border border-slate-200/50 shadow-[0_10px_30px_-24px_rgba(13,52,84,.5)] p-5">
       ${cardHead('users', 'bg-[#e9eef6] text-[#0d3454]', 'المستخدمون', `${fmt(activeUsers)} نشط من ${fmt(users.length)}`)}
