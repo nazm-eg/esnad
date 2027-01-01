@@ -210,10 +210,16 @@ export async function renderUsers(main, state, { rest, toast }) {
                 <td class="px-4 py-3">${u.active ? chip('نشط', 'bg-emerald-50 text-emerald-700') : chip('معطّل', 'bg-rose-50 text-rose-600')}</td>
                 <td class="px-4 py-3 text-[11px] text-slate-500">${date(u.last_sign_in)}</td>
                 <td class="px-4 py-3 text-left">
-                  <button data-toggle="${u.user_id}" data-kind="${u.kind}" data-active="${u.active ? 1 : 0}"
-                    class="text-[11px] font-bold rounded-lg px-2.5 py-1 ${u.active ? 'text-slate-600 border border-slate-200 hover:bg-slate-50' : 'text-emerald-700 bg-emerald-50 border border-emerald-100 hover:bg-emerald-100'}">
-                    ${u.active ? 'تعطيل' : 'تفعيل'}
-                  </button>
+                  <div class="flex items-center gap-1.5 justify-end">
+                    <button data-reset="${u.user_id}" data-kind="${u.kind}" data-email="${esc(u.email)}"
+                      class="text-[11px] font-bold text-primary-700 bg-primary-50 hover:bg-primary-100 rounded-lg px-2.5 py-1 flex items-center gap-1 whitespace-nowrap">
+                      <i data-lucide="key-round" class="w-3 h-3"></i> كلمة السر
+                    </button>
+                    <button data-toggle="${u.user_id}" data-kind="${u.kind}" data-active="${u.active ? 1 : 0}"
+                      class="text-[11px] font-bold rounded-lg px-2.5 py-1 ${u.active ? 'text-slate-600 border border-slate-200 hover:bg-slate-50' : 'text-emerald-700 bg-emerald-50 border border-emerald-100 hover:bg-emerald-100'}">
+                      ${u.active ? 'تعطيل' : 'تفعيل'}
+                    </button>
+                  </div>
                 </td>
               </tr>`).join('')}
           </tbody>
@@ -241,10 +247,14 @@ export async function renderUsers(main, state, { rest, toast }) {
                        ${companyRoles.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_AR[r] || r}</option>`).join('')}
                      </select>`}
               </div>
-              <button data-toggle="${u.user_id}" data-kind="${u.kind}" data-active="${u.active ? 1 : 0}"
-                class="text-[11px] font-bold rounded-lg px-2.5 py-1 ${u.active ? 'text-slate-600 border border-slate-200' : 'text-emerald-700 bg-emerald-50 border border-emerald-100'}">
-                ${u.active ? 'تعطيل' : 'تفعيل'}
-              </button>
+              <div class="flex items-center gap-1.5">
+                <button data-reset="${u.user_id}" data-kind="${u.kind}" data-email="${esc(u.email)}"
+                  class="text-[11px] font-bold text-primary-700 bg-primary-50 rounded-lg px-2.5 py-1">كلمة السر</button>
+                <button data-toggle="${u.user_id}" data-kind="${u.kind}" data-active="${u.active ? 1 : 0}"
+                  class="text-[11px] font-bold rounded-lg px-2.5 py-1 ${u.active ? 'text-slate-600 border border-slate-200' : 'text-emerald-700 bg-emerald-50 border border-emerald-100'}">
+                  ${u.active ? 'تعطيل' : 'تفعيل'}
+                </button>
+              </div>
             </div>
           </div>`).join('')}
       </div>`}
@@ -304,6 +314,16 @@ export async function renderUsers(main, state, { rest, toast }) {
       toast(err.message, 'err');
       renderUsers(main, state, { rest, toast });
     }
+  }));
+
+  main.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('تعيين كلمة سر مؤقتة للحساب ده؟ كلمة السر القديمة هتبطل.')) return;
+    b.disabled = true;
+    try {
+      const res = await adminCall({ action: 'reset_password', user_id: b.dataset.reset, kind: b.dataset.kind || 'company' });
+      showPassword({ password: res.password, email: b.dataset.email || '', title: 'كلمة سر مؤقتة' });
+    } catch (err) { toast(err.message, 'err'); }
+    b.disabled = false;
   }));
 
   main.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', async () => {
