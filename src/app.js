@@ -8,6 +8,7 @@ import { renderInvoicePrint, renderInvoiceDetails } from './invoice.js';
 import { renderCompanies, renderCompany } from './companies.js';
 import { renderWorkOrder } from './workorder.js';
 import { renderNotifications, startNotifier, stopNotifier } from './notifications.js';
+import { renderAccount } from './account.js';
 
 const root = document.getElementById('app');
 
@@ -34,7 +35,7 @@ function parseHash() {
 // الشاشات المعروفة — أي عنوان تاني بيرجع للوحة القيادة
 const KNOWN_VIEWS = new Set([
   'dashboard', 'facilities', 'companies', 'company', 'assets', 'notifications',
-  'maintenance', 'wo', 'billing', 'backup', 'users', 'admin', 'invoice',
+  'maintenance', 'wo', 'billing', 'backup', 'users', 'admin', 'invoice', 'account',
 ]);
 
 function viewOf(h) {
@@ -298,13 +299,14 @@ function sidebar() {
       </div>
       <nav class="flex-1 overflow-y-auto pb-4">${items}</nav>
       <div class="p-4 border-t border-slate-100">
-        <div class="flex items-center gap-2 mb-3">
+        <a href="#/account" data-nav="account" class="flex items-center gap-2 mb-3 rounded-xl px-2 py-1.5 -mx-2 hover:bg-slate-50 group">
           <div class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-slate-500"></i></div>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <p class="text-[11px] font-bold text-slate-800 truncate" dir="ltr">${state.email}</p>
-            <p class="text-[10px] text-slate-500">${state.isStaff ? 'إدارة إسناد' : 'حساب شركة'}</p>
+            <p class="text-[10px] text-slate-500">${state.isStaff ? 'إدارة إسناد' : 'حساب شركة'} · <span class="text-primary-700 font-bold">حسابي</span></p>
           </div>
-        </div>
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-300 group-hover:text-slate-500"></i>
+        </a>
         <button id="logout" class="w-full text-xs font-bold text-slate-600 hover:text-rose-600 border border-slate-200 rounded-xl py-2 flex items-center justify-center gap-2">
           <i data-lucide="log-out" class="w-4 h-4"></i> خروج
         </button>
@@ -348,6 +350,7 @@ async function render() {
     backup: 'النسخ الاحتياطي',
     users: 'المستخدمون',
     admin: 'الإدارة',
+    account: 'حسابي',
   };
   root.innerHTML = '';
   const shell = el(`
@@ -399,6 +402,7 @@ async function render() {
     else if (state.view === 'billing') await renderBilling(main, state, ctx);
     else if (state.view === 'users') await renderUsers(main, state, ctx);
     else if (state.view === 'admin') await renderAdmin(main, state, ctx);
+    else if (state.view === 'account') await renderAccount(main, state, ctx);
     else main.innerHTML = placeholder(titles[state.view] || 'قيد التنفيذ');
   } catch (e) {
     main.innerHTML = `<div class="p-8"><div class="bg-white rounded-2xl border border-rose-200 p-6 text-center">
