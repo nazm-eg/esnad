@@ -205,32 +205,6 @@ export async function renderAdmin(main, state, { rest, toast }) {
 
   if (window.lucide) window.lucide.createIcons();
 
-  const form = main.querySelector('#company-form');
-  main.querySelector('#add-company').addEventListener('click', () => form.classList.toggle('hidden'));
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      await rest('rpc/esnad_create_company', {
-        method: 'POST',
-        body: { p_name: e.target.name.value.trim(), p_code: e.target.code.value.trim() },
-      });
-      toast('الشركة اتضافت', 'ok');
-      renderAdmin(main, state, { rest, toast });
-    } catch (err) { toast(err.message, 'err'); }
-  });
-
-  main.querySelectorAll('[data-company]').forEach(b => b.addEventListener('click', async () => {
-    try {
-      await rest('rpc/esnad_set_company_active', {
-        method: 'POST',
-        body: { p_company_id: b.dataset.company, p_active: b.dataset.active === '1' },
-      });
-      toast('تم التحديث', 'ok');
-      renderAdmin(main, state, { rest, toast });
-    } catch (err) { toast(err.message, 'err'); }
-  }));
-
   const userForm = main.querySelector('#user-form');
   main.querySelector('#add-user').addEventListener('click', () => userForm.classList.toggle('hidden'));
 
