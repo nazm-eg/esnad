@@ -94,9 +94,9 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
       </div>
       <div class="grid grid-cols-2 gap-3">
         ${field('المنشأة', esc(wo.facility_name_sent))}
-        <div><div class="text-[10.5px] font-bold text-slate-500">الشركة المكلفة</div>
+        <div class="col-span-2"><div class="text-[10.5px] font-bold text-slate-500">الشركة المكلفة</div>
           ${canEdit ? `
-          <select id="wo-company" class="w-full mt-0.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12px] font-bold text-slate-800">
+          <select id="wo-company" class="block w-full min-w-0 mt-0.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11.5px] font-bold text-slate-800">
             <option value="" ${(!wo.is_internal && !company && !wo.company_name_sent) ? 'selected' : ''}>— بلا شركة —</option>
             <option value="__internal__" ${wo.is_internal ? 'selected' : ''}>فريق الدعم الفني الداخلي (داخلي)</option>
             ${companies.map(c => `<option value="${c.id}" ${(company ? company.id === c.id : (wo.company_name_sent === c.name)) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
