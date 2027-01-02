@@ -46,7 +46,7 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
   // مسؤول أوامر الشغل بيشوف الأمر والتايم لاين بس، من غير أي إجراء تنفيذ
   const canEdit = !state.staffRole || state.isStaffAdmin;
   main.innerHTML = `<div class="p-5 lg:p-8 text-center text-slate-400 text-sm">جاري تحميل أمر الشغل…</div>`;
-  let wo, asg, company, visits = [], parts = [], lines = [], timeline = [];
+  let wo, asg, company, visits = [], parts = [], lines = [], timeline = [], companies = [], internalTeams = [];
   try {
     [wo] = await rest(`v_work_orders?wo_number=eq.${encodeURIComponent(woNumber)}&select=*`);
     if (!wo) throw new Error('أمر الشغل غير موجود');
@@ -61,6 +61,8 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
       lines = await rest(`v_billing_lines?source_visit_id=in.(${ids})&select=id,amount_piastres,status,invoice_id,invoice_number&order=created_at`).catch(() => []);
     }
     timeline = await rest('rpc/esnad_wo_timeline', { method: 'POST', body: { p_wo: woNumber } }).catch(() => []);
+    companies = await rest('v_companies?select=id,code,name&active=eq.true&order=name').catch(() => []);
+    internalTeams = await rest('v_work_orders_internal?select=wo_number&wo_number=eq.' + encodeURIComponent(woNumber)).catch(() => []);
   } catch (e) {
     main.innerHTML = `<div class="p-5 lg:p-8"><div class="bg-white rounded-2xl border border-rose-200 p-6 text-center">
       <p class="font-bold text-rose-600">تعذر تحميل أمر الشغل</p><p class="text-sm text-slate-500 mt-1">${esc(e.message)}</p>
@@ -85,13 +87,22 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
       wo.facility_name_sent || '', `
       <div class="flex flex-wrap items-center gap-1.5 mb-3">
         ${chip(st[0], st[1])}
-        ${wo.assignment_state === 'active' ? chip('تكليف نشط', 'bg-teal-50 text-teal-700') : chip('مفيش تكليف نشط', 'bg-slate-100 text-slate-500')}
+        ${wo.is_internal ? chip('داخلي', 'bg-slate-800 text-white') : ''}
+        ${wo.is_internal ? '' : (wo.assignment_state === 'active' ? chip('تكليف نشط', 'bg-teal-50 text-teal-700') : chip('مفيش تكليف نشط', 'bg-slate-100 text-slate-500'))}
         ${wo.priority ? chip('الأهمية: ' + (PRIORITY_AR[wo.priority] || wo.priority), 'bg-gold-50 text-gold-700') : ''}
         ${wo.work_type ? chip(WORK_TYPE_AR[wo.work_type] || wo.work_type, 'bg-slate-100 text-slate-600') : ''}
       </div>
       <div class="grid grid-cols-2 gap-3">
         ${field('المنشأة', esc(wo.facility_name_sent))}
-        ${field('الشركة المكلفة', esc(company ? company.name : '—'))}
+        <div><div class="text-[10.5px] font-bold text-slate-500">الشركة المكلفة</div>
+          ${canEdit ? `
+          <select id="wo-company" class="w-full mt-0.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12px] font-bold text-slate-800">
+            <option value="__internal__" ${wo.is_internal ? 'selected' : ''}>فريق الدعم الفني الداخلي (داخلي)</option>
+            ${companies.map(c => `<option value="${c.id}" ${company && company.id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+          </select>
+          <div id="wo-company-note" class="text-[10px] text-slate-400 mt-0.5"></div>` :
+          field('', esc(wo.is_internal ? 'فريق الدعم الفني الداخلي (داخلي)' : (company ? company.name : '—')))}
+        </div>
         ${field('الجهاز', esc(dev))}
         ${field('الرقم المسلسل', esc(serial))}
         ${field('وقت البلاغ عند نُظُم', dt(wo.reported_at))}
@@ -338,6 +349,31 @@ export async function renderWorkOrder(main, state, { rest, toast }) {
     });
   });
 
+  const selCompany = main.querySelector('#wo-company');
+  if (selCompany) {
+    selCompany.addEventListener('change', async () => {
+      const note = main.querySelector('#wo-company-note');
+      const isInt = selCompany.value === '__internal__';
+      selCompany.disabled = true;
+      if (note) note.textContent = 'بيكتب في نُظُم…';
+      try {
+        const res = await rest('rpc/esnad_set_wo_company', { method: 'POST', body: {
+          p_wo: wo.wo_number,
+          p_company_id: isInt ? null : selCompany.value,
+          p_internal: isInt,
+        }});
+        if (note) note.textContent = res?.local_only
+          ? 'اتغير محليًا (الأمر مش جاي من نُظُم — مفيش كتابة راجعة)'
+          : (res?.unchanged ? 'مفيش تغيير' : 'اتبعت لنُظُم — التوجيه هيتحدث أول ما تتأكد الكتابة');
+        toast(res?.unchanged ? 'الشركة هي هي' : 'التعديل اتبعت لنُظُم', 'ok');
+        setTimeout(() => location.reload(), 2500);
+      } catch (e) {
+        selCompany.disabled = false;
+        if (note) note.textContent = '';
+        toast('التعديل ما اتنفذش: ' + (e?.message || 'خطأ'), 'err');
+      }
+    });
+  }
   if (window.lucide) window.lucide.createIcons();
 }
 

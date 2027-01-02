@@ -211,14 +211,15 @@ export async function renderMaintenance(main, state, { rest }) {
   let wos = [], board = [];
   try {
     [wos, board] = await Promise.all([
-      rest('v_work_orders?select=wo_number,facility_name_sent,description,status,reported_at,device_type,device_model,machine_model_sent,machine_serial_sent,work_type,assignment_id,technician_name&order=reported_at.desc&limit=100'),
+      rest('v_work_orders?select=wo_number,facility_name_sent,description,status,reported_at,device_type,device_model,machine_model_sent,machine_serial_sent,work_type,assignment_id,technician_name,is_internal&order=reported_at.desc&limit=100'),
       rest('v_periodic_board?select=id,status,asset_condition,billable,window_from,window_to,device_type,device_model,device_serial,facility_id&order=window_from.desc&limit=100'),
     ]);
   } catch (e) { return errorBox(main, e.message); }
 
   const open = wos.filter(w => w.status !== 'closed' && w.status !== 'cancelled');
+  const internalCount = wos.filter(w => w.is_internal).length;
   main.innerHTML = wrap(`
-    ${card('أوامر الشغل', `${fmt(open.length)} مفتوح من ${fmt(wos.length)}`, `
+    ${card('أوامر الشغل', `${fmt(open.length)} مفتوح من ${fmt(wos.length)}${internalCount ? ' • داخلي: ' + fmt(internalCount) : ''}`, `
       <div class="hidden lg:block overflow-x-auto"><table class="w-full text-xs min-w-[600px]">
         <thead><tr class="text-slate-500 border-b border-slate-100">
           <th class="text-right font-bold py-2 pe-2">رقم الأمر</th>
@@ -240,7 +241,7 @@ export async function renderMaintenance(main, state, { rest }) {
             <td class="py-2.5 pe-2 text-slate-600">${esc(dev)}</td>
             <td class="py-2.5 pe-2 text-slate-600 max-w-[240px] truncate">${esc(w.description || '—')}</td>
             <td class="py-2.5 pe-2 text-slate-600">${esc(w.technician_name || '—')}</td>
-            <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
+            <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span>${w.is_internal ? '<span class="ms-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-white">داخلي</span>' : ''}</td>
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش أوامر شغل</td></tr>'}
         </tbody></table></div>
@@ -253,6 +254,7 @@ export async function renderMaintenance(main, state, { rest }) {
               <span class="font-mono text-[11px] font-bold text-primary-700">${esc(w.wo_number)}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span>
             </div>
+            ${w.is_internal ? '<div class="mt-1"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-white">داخلي</span></div>' : ''}
             <div class="mt-1.5 text-[13px] font-extrabold text-slate-800 leading-snug">${esc(w.facility_name_sent || '—')}</div>
             <div class="mt-0.5 text-[11px] text-slate-500 leading-snug">${esc(dev)}</div>
             <div class="mt-2 flex items-center justify-between text-[10.5px] text-slate-500">
@@ -407,7 +409,7 @@ export async function renderBilling(main, state, { rest, toast }) {
             <td class="py-2.5 pe-2 text-slate-500 whitespace-nowrap">${l.period_from ? date(l.period_from) : '—'}</td>
             <td class="py-2.5 pe-2 font-bold ${Number(l.amount_piastres) < 0 ? 'text-rose-600' : 'text-slate-800'}">${egp(l.amount_piastres)}</td>
             <td class="py-2.5 pe-2 text-slate-500 font-mono text-[11px]">${esc(l.invoice_number || l.invoice_ref || '—')}</td>
-            <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span></td>
+            <td class="py-2.5"><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${st[1]}">${st[0]}</span>${w.is_internal ? '<span class="ms-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-white">داخلي</span>' : ''}</td>
           </tr>`;
         }).join('') : '<tr><td colspan="7" class="py-6 text-center text-slate-400">مفيش بنود فوترة</td></tr>'}
         </tbody></table></div>`)}`);
